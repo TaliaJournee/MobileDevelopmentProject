@@ -66,4 +66,7 @@
     <string name="store_load_failed">Je winkelgegevens konden niet worden geladen.</string>
     <string name="store_retry_loading">Opnieuw proberen</string>
     <string name="store_view_location">Bekijk winkellocatie op de kaart</string>
+    <string name="create_bag_heading">Nieuw pakket</string>
+    <string name="create_bag_title_label">Titel</string>
+    <string name="create_bag_description_label">Beschrijving</string>
 </resources>
