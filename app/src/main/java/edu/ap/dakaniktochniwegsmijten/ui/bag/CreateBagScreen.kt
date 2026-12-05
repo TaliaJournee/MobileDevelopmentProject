@@ -20,13 +20,20 @@ import androidx.compose.ui.unit.dp
 import edu.ap.dakaniktochniwegsmijten.R
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.material3.Button
+import androidx.compose.material3.LinearProgressIndicator
 
 @Composable
 fun CreateBagScreen(
+    ownerId: String,
     viewModel: CreateBagViewModel,
     modifier: Modifier = Modifier
 ) {
     val uiState by viewModel.uiState.collectAsState()
+
+    val isPublishing = uiState.publishStatus == BagPublishStatus.Publishing
+    val isPublished = uiState.publishStatus == BagPublishStatus.Published
+    val canEdit = !isPublishing && !isPublished
 
     Column(
         modifier = modifier
@@ -44,6 +51,7 @@ fun CreateBagScreen(
         OutlinedTextField(
             value = uiState.title,
             onValueChange = viewModel::updateTitle,
+            readOnly = !canEdit,
             label = { Text(stringResource(R.string.create_bag_title_label)) },
             modifier = Modifier.fillMaxWidth(),
             singleLine = true
@@ -52,6 +60,7 @@ fun CreateBagScreen(
         OutlinedTextField(
             value = uiState.description,
             onValueChange = viewModel::updateDescription,
+            readOnly = !canEdit,
             label = { Text(stringResource(R.string.create_bag_description_label)) },
             modifier = Modifier.fillMaxWidth(),
             minLines = 3
@@ -60,6 +69,7 @@ fun CreateBagScreen(
         OutlinedTextField(
             value = uiState.priceInput,
             onValueChange = viewModel::updatePrice,
+            readOnly = !canEdit,
             isError = uiState.hasInvalidPrice,
             supportingText = if (uiState.hasInvalidPrice) {
                 { Text(stringResource(R.string.create_bag_invalid_price)) }
@@ -75,6 +85,7 @@ fun CreateBagScreen(
         OutlinedTextField(
             value = uiState.originalValueInput,
             onValueChange = viewModel::updateOriginalValue,
+            readOnly = !canEdit,
             isError = uiState.hasInvalidOriginalValue,
             supportingText = if (uiState.hasInvalidOriginalValue) {
                 { Text(stringResource(R.string.create_bag_invalid_price)) }
@@ -90,6 +101,7 @@ fun CreateBagScreen(
         OutlinedTextField(
             value = uiState.quantityInput,
             onValueChange = viewModel::updateQuantity,
+            readOnly = !canEdit,
             isError = uiState.hasInvalidQuantity,
             supportingText = if (uiState.hasInvalidQuantity) {
                 { Text(stringResource(R.string.create_bag_invalid_quantity)) }
@@ -110,6 +122,7 @@ fun CreateBagScreen(
         OutlinedTextField(
             value = uiState.pickupStartInput,
             onValueChange = viewModel::updatePickupStart,
+            readOnly = !canEdit,
             isError = uiState.hasInvalidPickupStart,
             supportingText = if (uiState.hasInvalidPickupStart) {
                 { Text(stringResource(R.string.create_bag_invalid_time)) }
@@ -130,6 +143,7 @@ fun CreateBagScreen(
         OutlinedTextField(
             value = uiState.pickupEndInput,
             onValueChange = viewModel::updatePickupEnd,
+            readOnly = !canEdit,
             isError = pickupEndError != null,
             supportingText = if (pickupEndError != null) {
                 { Text(stringResource(pickupEndError)) }
@@ -140,5 +154,38 @@ fun CreateBagScreen(
             singleLine = true,
             modifier = Modifier.fillMaxWidth()
         )
+
+        Button(
+            onClick = { viewModel.publishBag(ownerId) },
+            enabled = canEdit,
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text(
+                stringResource(
+                    if (isPublishing) R.string.create_bag_publishing
+                    else R.string.create_bag_publish
+                )
+            )
+        }
+
+        if (isPublishing) {
+            LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+        }
+
+        val messageRes = when (uiState.publishStatus) {
+            BagPublishStatus.InvalidForm -> R.string.create_bag_invalid_form
+            BagPublishStatus.StoreMissing -> R.string.create_bag_store_missing
+            BagPublishStatus.Failed -> R.string.create_bag_publish_failed
+            BagPublishStatus.Published -> R.string.create_bag_published
+            BagPublishStatus.Idle, BagPublishStatus.Publishing -> null
+        }
+
+        if (messageRes != null) {
+            Text(
+                text = stringResource(messageRes),
+                color = if (isPublished) MaterialTheme.colorScheme.primary
+                else MaterialTheme.colorScheme.error
+            )
+        }
     }
 }

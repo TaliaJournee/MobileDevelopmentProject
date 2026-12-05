@@ -214,8 +214,13 @@ fun AppNavigation(
             }
 
             composable(CREATE_BAG_ROUTE) {
-                if (isMerchantReady) {
-                    CreateBagScreen(viewModel = viewModel())
+                val ownerId = sessionState.userId
+
+                if (isMerchantReady && ownerId != null) {
+                    CreateBagScreen(
+                        ownerId = ownerId,
+                        viewModel = viewModel()
+                    )
                 }
             }
         }

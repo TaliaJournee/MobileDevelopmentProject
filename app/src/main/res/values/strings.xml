@@ -79,4 +79,10 @@
     <string name="create_bag_invalid_pickup_order">Kies een einduur dat later valt dan het beginuur.</string>
     <string name="create_bag_invalid_quantity">Vul een geheel aantal van minstens 1 in.</string>
     <string name="create_bag_invalid_price">Vul een bedrag groter dan 0 in met maximaal twee decimalen, bijvoorbeeld 3,50.</string>
+    <string name="create_bag_publish">Pakket publiceren</string>
+    <string name="create_bag_publishing">Pakket wordt gepubliceerd…</string>
+    <string name="create_bag_invalid_form">Controleer of alle velden zijn ingevuld, de bedragen en het aantal geldig zijn en het einduur na het beginuur valt.</string>
+    <string name="create_bag_store_missing">Je hebt nog geen geregistreerde winkel.</string>
+    <string name="create_bag_publish_failed">Publiceren is mislukt. Probeer het opnieuw.</string>
+    <string name="create_bag_published">Je pakket is gepubliceerd.</string>
 </resources>
