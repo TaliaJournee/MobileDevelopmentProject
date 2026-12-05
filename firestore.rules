@@ -63,6 +63,46 @@ service cloud.firestore {
       allow create: if isStoreMerchant() && isValidStore();
     }
 
+        match /bags/{bagId} {
+      function matchesMerchantStore(data) {
+        let uid = request.auth.uid;
+        let store = get(/databases/$(database)/documents/stores/$(uid)).data;
+
+        return data.storeId == uid
+          && get(/databases/$(database)/documents/users/$(uid)).data.role == 'merchant'
+          && store.ownerId == uid
+          && data.storeName == store.name
+          && data.location == store.location;
+      }
+
+      function isValidNewBag(data) {
+        let fields = [
+          'storeId', 'storeName', 'title', 'description',
+          'price', 'originalValue', 'quantityTotal', 'quantityLeft',
+          'pickupStart', 'pickupEnd', 'location', 'active', 'photoBase64'
+        ];
+
+        return data.keys().hasAll(fields)
+          && data.keys().hasOnly(fields)
+          && data.title is string
+          && data.title.matches('[\\s\\S]*\\S[\\s\\S]*')
+          && data.description is string
+          && data.description.matches('[\\s\\S]*\\S[\\s\\S]*')
+          && data.price is number && data.price > 0
+          && data.originalValue is number && data.originalValue > 0
+          && data.quantityTotal is int && data.quantityTotal > 0
+          && data.quantityLeft is int && data.quantityLeft == data.quantityTotal
+          && data.pickupStart is timestamp
+          && data.pickupEnd is timestamp && data.pickupEnd > data.pickupStart
+          && data.active == true
+          && data.photoBase64 == '';
+      }
+
+      allow create: if request.auth != null
+        && matchesMerchantStore(request.resource.data)
+        && isValidNewBag(request.resource.data);
+    }
+
     match /{document=**} {
       allow read, write: if false;
     }
