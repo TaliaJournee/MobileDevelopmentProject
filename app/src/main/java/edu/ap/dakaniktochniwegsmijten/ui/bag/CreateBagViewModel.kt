@@ -10,6 +10,11 @@ import com.google.firebase.firestore.GeoPoint
 import edu.ap.dakaniktochniwegsmijten.data.bag.Bag
 import edu.ap.dakaniktochniwegsmijten.data.store.MerchantStore
 import java.util.Calendar
+import androidx.lifecycle.viewModelScope
+import edu.ap.dakaniktochniwegsmijten.data.bag.BagRepository
+import edu.ap.dakaniktochniwegsmijten.data.store.StoreRepository
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.launch
 
 private val pickupTimePattern = Regex("(?:[01][0-9]|2[0-3]):[0-5][0-9]")
 
@@ -42,6 +47,15 @@ private fun pickupTimestamp(input: String, today: Calendar): Timestamp? {
     }
 }
 
+enum class BagPublishStatus {
+    Idle,
+    Publishing,
+    InvalidForm,
+    StoreMissing,
+    Failed,
+    Published
+}
+
 data class CreateBagUiState(
     val title: String = "",
     val description: String = "",
@@ -49,7 +63,8 @@ data class CreateBagUiState(
     val originalValueInput: String = "",
     val quantityInput: String = "",
     val pickupStartInput: String = "",
-    val pickupEndInput: String = ""
+    val pickupEndInput: String = "",
+    val publishStatus: BagPublishStatus = BagPublishStatus.Idle
 ) {
     val price: Double?
         get() = parsePrice(priceInput)
@@ -114,9 +129,46 @@ data class CreateBagUiState(
     }
 }
 
-class CreateBagViewModel : ViewModel() {
+class CreateBagViewModel(
+    private val storeRepository: StoreRepository = StoreRepository(),
+    private val bagRepository: BagRepository = BagRepository()
+) : ViewModel() {
     private val _uiState = MutableStateFlow(CreateBagUiState())
     val uiState: StateFlow<CreateBagUiState> = _uiState.asStateFlow()
+
+    fun publishBag(ownerId: String) {
+        val form = _uiState.value
+        if (form.publishStatus == BagPublishStatus.Publishing ||
+            form.publishStatus == BagPublishStatus.Published
+        ) {
+            return
+        }
+
+        _uiState.update { it.copy(publishStatus = BagPublishStatus.Publishing) }
+
+        viewModelScope.launch {
+            val result = try {
+                val store = storeRepository.getStore(ownerId)
+                if (store == null) {
+                    BagPublishStatus.StoreMissing
+                } else {
+                    val bag = form.toBagOrNull(ownerId, store)
+                    if (bag == null) {
+                        BagPublishStatus.InvalidForm
+                    } else {
+                        bagRepository.createBag(bag)
+                        BagPublishStatus.Published
+                    }
+                }
+            } catch (exception: CancellationException) {
+                throw exception
+            } catch (exception: Exception) {
+                BagPublishStatus.Failed
+            }
+
+            _uiState.update { it.copy(publishStatus = result) }
+        }
+    }
 
     fun updateTitle(title: String) {
         _uiState.update { it.copy(title = title) }
