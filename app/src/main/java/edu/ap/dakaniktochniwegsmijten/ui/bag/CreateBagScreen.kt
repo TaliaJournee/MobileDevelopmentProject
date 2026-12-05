@@ -83,5 +83,26 @@ fun CreateBagScreen(
             singleLine = true,
             modifier = Modifier.fillMaxWidth()
         )
+
+        Text(
+            text = stringResource(R.string.create_bag_pickup_heading),
+            style = MaterialTheme.typography.titleMedium
+        )
+
+        OutlinedTextField(
+            value = uiState.pickupStartInput,
+            onValueChange = viewModel::updatePickupStart,
+            label = { Text(stringResource(R.string.create_bag_pickup_start_label)) },
+            singleLine = true,
+            modifier = Modifier.fillMaxWidth()
+        )
+
+        OutlinedTextField(
+            value = uiState.pickupEndInput,
+            onValueChange = viewModel::updatePickupEnd,
+            label = { Text(stringResource(R.string.create_bag_pickup_end_label)) },
+            singleLine = true,
+            modifier = Modifier.fillMaxWidth()
+        )
     }
 }

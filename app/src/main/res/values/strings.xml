@@ -72,4 +72,7 @@
     <string name="create_bag_price_label">Verkoopprijs (€)</string>
     <string name="create_bag_original_value_label">Oorspronkelijke waarde (€)</string>
     <string name="create_bag_quantity_label">Aantal pakketten</string>
+    <string name="create_bag_pickup_heading">Ophalen vandaag</string>
+    <string name="create_bag_pickup_start_label">Beginuur (uu:mm)</string>
+    <string name="create_bag_pickup_end_label">Einduur (uu:mm)</string>
 </resources>

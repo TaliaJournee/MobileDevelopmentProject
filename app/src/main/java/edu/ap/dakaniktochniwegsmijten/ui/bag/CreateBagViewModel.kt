@@ -11,7 +11,9 @@ data class CreateBagUiState(
     val description: String = "",
     val priceInput: String = "",
     val originalValueInput: String = "",
-    val quantityInput: String = ""
+    val quantityInput: String = "",
+    val pickupStartInput: String = "",
+    val pickupEndInput: String = ""
 )
 
 class CreateBagViewModel : ViewModel() {
@@ -36,5 +38,13 @@ class CreateBagViewModel : ViewModel() {
 
     fun updateQuantity(value: String) {
         _uiState.update { it.copy(quantityInput = value) }
+    }
+
+    fun updatePickupStart(value: String) {
+        _uiState.update { it.copy(pickupStartInput = value) }
+    }
+
+    fun updatePickupEnd(value: String) {
+        _uiState.update { it.copy(pickupEndInput = value) }
     }
 }
