@@ -75,4 +75,6 @@
     <string name="create_bag_pickup_heading">Ophalen vandaag</string>
     <string name="create_bag_pickup_start_label">Beginuur (uu:mm)</string>
     <string name="create_bag_pickup_end_label">Einduur (uu:mm)</string>
+    <string name="create_bag_invalid_time">Gebruik uu:mm, bijvoorbeeld 17:30.</string>
+    <string name="create_bag_invalid_pickup_order">Kies een einduur dat later valt dan het beginuur.</string>
 </resources>

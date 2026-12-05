@@ -6,6 +6,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 
+private val pickupTimePattern = Regex("(?:[01][0-9]|2[0-3]):[0-5][0-9]")
+
 data class CreateBagUiState(
     val title: String = "",
     val description: String = "",
@@ -14,7 +16,20 @@ data class CreateBagUiState(
     val quantityInput: String = "",
     val pickupStartInput: String = "",
     val pickupEndInput: String = ""
-)
+) {
+    val hasInvalidPickupStart: Boolean
+        get() = pickupStartInput.length >= 5 &&
+                !pickupTimePattern.matches(pickupStartInput)
+
+    val hasInvalidPickupEnd: Boolean
+        get() = pickupEndInput.length >= 5 &&
+                !pickupTimePattern.matches(pickupEndInput)
+
+    val hasInvalidPickupOrder: Boolean
+        get() = pickupTimePattern.matches(pickupStartInput) &&
+                pickupTimePattern.matches(pickupEndInput) &&
+                pickupEndInput <= pickupStartInput
+}
 
 class CreateBagViewModel : ViewModel() {
     private val _uiState = MutableStateFlow(CreateBagUiState())

@@ -92,14 +92,32 @@ fun CreateBagScreen(
         OutlinedTextField(
             value = uiState.pickupStartInput,
             onValueChange = viewModel::updatePickupStart,
+            isError = uiState.hasInvalidPickupStart,
+            supportingText = if (uiState.hasInvalidPickupStart) {
+                { Text(stringResource(R.string.create_bag_invalid_time)) }
+            } else {
+                null
+            },
             label = { Text(stringResource(R.string.create_bag_pickup_start_label)) },
             singleLine = true,
             modifier = Modifier.fillMaxWidth()
         )
 
+        val pickupEndError = when {
+            uiState.hasInvalidPickupEnd -> R.string.create_bag_invalid_time
+            uiState.hasInvalidPickupOrder -> R.string.create_bag_invalid_pickup_order
+            else -> null
+        }
+
         OutlinedTextField(
             value = uiState.pickupEndInput,
             onValueChange = viewModel::updatePickupEnd,
+            isError = pickupEndError != null,
+            supportingText = if (pickupEndError != null) {
+                { Text(stringResource(pickupEndError)) }
+            } else {
+                null
+            },
             label = { Text(stringResource(R.string.create_bag_pickup_end_label)) },
             singleLine = true,
             modifier = Modifier.fillMaxWidth()
