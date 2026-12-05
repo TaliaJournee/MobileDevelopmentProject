@@ -18,6 +18,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import edu.ap.dakaniktochniwegsmijten.R
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.text.input.KeyboardType
 
 @Composable
 fun CreateBagScreen(
@@ -53,6 +55,24 @@ fun CreateBagScreen(
             label = { Text(stringResource(R.string.create_bag_description_label)) },
             modifier = Modifier.fillMaxWidth(),
             minLines = 3
+        )
+
+        OutlinedTextField(
+            value = uiState.priceInput,
+            onValueChange = viewModel::updatePrice,
+            label = { Text(stringResource(R.string.create_bag_price_label)) },
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+            singleLine = true,
+            modifier = Modifier.fillMaxWidth()
+        )
+
+        OutlinedTextField(
+            value = uiState.originalValueInput,
+            onValueChange = viewModel::updateOriginalValue,
+            label = { Text(stringResource(R.string.create_bag_original_value_label)) },
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+            singleLine = true,
+            modifier = Modifier.fillMaxWidth()
         )
     }
 }

@@ -69,4 +69,6 @@
     <string name="create_bag_heading">Nieuw pakket</string>
     <string name="create_bag_title_label">Titel</string>
     <string name="create_bag_description_label">Beschrijving</string>
+    <string name="create_bag_price_label">Verkoopprijs (€)</string>
+    <string name="create_bag_original_value_label">Oorspronkelijke waarde (€)</string>
 </resources>

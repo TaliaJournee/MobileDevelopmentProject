@@ -8,7 +8,9 @@ import kotlinx.coroutines.flow.update
 
 data class CreateBagUiState(
     val title: String = "",
-    val description: String = ""
+    val description: String = "",
+    val priceInput: String = "",
+    val originalValueInput: String = ""
 )
 
 class CreateBagViewModel : ViewModel() {
@@ -21,5 +23,13 @@ class CreateBagViewModel : ViewModel() {
 
     fun updateDescription(description: String) {
         _uiState.update { it.copy(description = description) }
+    }
+
+    fun updatePrice(value: String) {
+        _uiState.update { it.copy(priceInput = value) }
+    }
+
+    fun updateOriginalValue(value: String) {
+        _uiState.update { it.copy(originalValueInput = value) }
     }
 }
