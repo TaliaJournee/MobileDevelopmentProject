@@ -78,4 +78,5 @@
     <string name="create_bag_invalid_time">Gebruik uu:mm, bijvoorbeeld 17:30.</string>
     <string name="create_bag_invalid_pickup_order">Kies een einduur dat later valt dan het beginuur.</string>
     <string name="create_bag_invalid_quantity">Vul een geheel aantal van minstens 1 in.</string>
+    <string name="create_bag_invalid_price">Vul een bedrag groter dan 0 in met maximaal twee decimalen, bijvoorbeeld 3,50.</string>
 </resources>

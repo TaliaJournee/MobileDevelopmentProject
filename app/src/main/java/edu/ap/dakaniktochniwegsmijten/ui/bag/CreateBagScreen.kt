@@ -60,6 +60,12 @@ fun CreateBagScreen(
         OutlinedTextField(
             value = uiState.priceInput,
             onValueChange = viewModel::updatePrice,
+            isError = uiState.hasInvalidPrice,
+            supportingText = if (uiState.hasInvalidPrice) {
+                { Text(stringResource(R.string.create_bag_invalid_price)) }
+            } else {
+                null
+            },
             label = { Text(stringResource(R.string.create_bag_price_label)) },
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
             singleLine = true,
@@ -69,6 +75,12 @@ fun CreateBagScreen(
         OutlinedTextField(
             value = uiState.originalValueInput,
             onValueChange = viewModel::updateOriginalValue,
+            isError = uiState.hasInvalidOriginalValue,
+            supportingText = if (uiState.hasInvalidOriginalValue) {
+                { Text(stringResource(R.string.create_bag_invalid_price)) }
+            } else {
+                null
+            },
             label = { Text(stringResource(R.string.create_bag_original_value_label)) },
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
             singleLine = true,

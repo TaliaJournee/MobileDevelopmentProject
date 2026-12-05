@@ -5,8 +5,42 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import com.google.firebase.Timestamp
+import com.google.firebase.firestore.GeoPoint
+import edu.ap.dakaniktochniwegsmijten.data.bag.Bag
+import edu.ap.dakaniktochniwegsmijten.data.store.MerchantStore
+import java.util.Calendar
 
 private val pickupTimePattern = Regex("(?:[01][0-9]|2[0-3]):[0-5][0-9]")
+
+private val pricePattern = Regex("[0-9]+([.,][0-9]{1,2})?")
+private val unfinishedPricePattern = Regex("[0-9]+[.,]")
+
+private fun parsePrice(input: String): Double? {
+    if (!pricePattern.matches(input)) return null
+
+    return input.replace(',', '.')
+        .toDoubleOrNull()
+        ?.takeIf { it.isFinite() && it > 0.0 }
+}
+
+private fun pickupTimestamp(input: String, today: Calendar): Timestamp? {
+    if (!pickupTimePattern.matches(input)) return null
+
+    val pickup = (today.clone() as Calendar).apply {
+        isLenient = false
+        set(Calendar.HOUR_OF_DAY, input.substring(0, 2).toInt())
+        set(Calendar.MINUTE, input.substring(3, 5).toInt())
+        set(Calendar.SECOND, 0)
+        set(Calendar.MILLISECOND, 0)
+    }
+
+    return try {
+        Timestamp(pickup.time)
+    } catch (exception: IllegalArgumentException) {
+        null
+    }
+}
 
 data class CreateBagUiState(
     val title: String = "",
@@ -17,6 +51,21 @@ data class CreateBagUiState(
     val pickupStartInput: String = "",
     val pickupEndInput: String = ""
 ) {
+    val price: Double?
+        get() = parsePrice(priceInput)
+
+    val originalValue: Double?
+        get() = parsePrice(originalValueInput)
+
+    val hasInvalidPrice: Boolean
+        get() = priceInput.isNotEmpty() &&
+                !unfinishedPricePattern.matches(priceInput) &&
+                price == null
+
+    val hasInvalidOriginalValue: Boolean
+        get() = originalValueInput.isNotEmpty() &&
+                !unfinishedPricePattern.matches(originalValueInput) &&
+                originalValue == null
     val quantity: Int?
         get() = quantityInput.toIntOrNull()?.takeIf { it > 0 }
 
@@ -35,6 +84,34 @@ data class CreateBagUiState(
         get() = pickupTimePattern.matches(pickupStartInput) &&
                 pickupTimePattern.matches(pickupEndInput) &&
                 pickupEndInput <= pickupStartInput
+
+    fun toBagOrNull(storeId: String, store: MerchantStore): Bag? {
+        val bagTitle = title.trim()
+        val bagDescription = description.trim()
+        if (bagTitle.isEmpty() || bagDescription.isEmpty()) return null
+
+        val sellingPrice = price ?: return null
+        val initialValue = originalValue ?: return null
+        val totalQuantity = quantity ?: return null
+
+        val today = Calendar.getInstance()
+        val start = pickupTimestamp(pickupStartInput, today) ?: return null
+        val end = pickupTimestamp(pickupEndInput, today) ?: return null
+        if (end <= start) return null
+
+        return Bag(
+            storeId = storeId,
+            storeName = store.name,
+            title = bagTitle,
+            description = bagDescription,
+            price = sellingPrice,
+            originalValue = initialValue,
+            quantityTotal = totalQuantity,
+            pickupStart = start,
+            pickupEnd = end,
+            location = GeoPoint(store.latitude, store.longitude)
+        )
+    }
 }
 
 class CreateBagViewModel : ViewModel() {
