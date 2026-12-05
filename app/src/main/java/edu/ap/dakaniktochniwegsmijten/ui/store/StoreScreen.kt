@@ -33,6 +33,7 @@ import org.osmdroid.util.GeoPoint
 @Composable
 fun StoreScreen(
     ownerId: String,
+    onCreateBagClick: () -> Unit,
     modifier: Modifier = Modifier,
     storeViewModel: StoreViewModel = viewModel(key = "store-$ownerId"),
     mapViewModel: MapViewModel = viewModel(key = "store-map-$ownerId")
@@ -219,6 +220,12 @@ fun StoreScreen(
 
         if (uiState.isRegistered) {
             Text(stringResource(R.string.store_registered))
+            Button(
+                onClick = onCreateBagClick,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text(stringResource(R.string.create_bag_heading))
+            }
         } else {
             Button(
                 onClick = {

@@ -42,11 +42,13 @@ import edu.ap.dakaniktochniwegsmijten.ui.auth.SessionViewModel
 import edu.ap.dakaniktochniwegsmijten.ui.map.MapScreen
 import edu.ap.dakaniktochniwegsmijten.ui.auth.RegisterScreen
 import edu.ap.dakaniktochniwegsmijten.ui.store.StoreScreen
+import edu.ap.dakaniktochniwegsmijten.ui.bag.CreateBagScreen
 
 private const val SESSION_ROUTE = "session"
 private const val LOGIN_ROUTE = "login"
 private const val REGISTER_ROUTE = "register"
 private const val MERCHANT_ROUTE = "merchant"
+private const val CREATE_BAG_ROUTE = "merchant/create-bag"
 
 private enum class CustomerDestination(
     val route: String,
@@ -200,7 +202,20 @@ fun AppNavigation(
                 val ownerId = sessionState.userId
 
                 if (isMerchantReady && ownerId != null) {
-                    StoreScreen(ownerId = ownerId)
+                    StoreScreen(
+                        ownerId = ownerId,
+                        onCreateBagClick = {
+                            navController.navigate(CREATE_BAG_ROUTE) {
+                                launchSingleTop = true
+                            }
+                        }
+                    )
+                }
+            }
+
+            composable(CREATE_BAG_ROUTE) {
+                if (isMerchantReady) {
+                    CreateBagScreen(viewModel = viewModel())
                 }
             }
         }
