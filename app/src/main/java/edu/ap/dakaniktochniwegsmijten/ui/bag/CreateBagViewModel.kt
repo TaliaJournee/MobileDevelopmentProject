@@ -1,0 +1,25 @@
+package edu.ap.dakaniktochniwegsmijten.ui.bag
+
+import androidx.lifecycle.ViewModel
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+
+data class CreateBagUiState(
+    val title: String = "",
+    val description: String = ""
+)
+
+class CreateBagViewModel : ViewModel() {
+    private val _uiState = MutableStateFlow(CreateBagUiState())
+    val uiState: StateFlow<CreateBagUiState> = _uiState.asStateFlow()
+
+    fun updateTitle(title: String) {
+        _uiState.update { it.copy(title = title) }
+    }
+
+    fun updateDescription(description: String) {
+        _uiState.update { it.copy(description = description) }
+    }
+}
