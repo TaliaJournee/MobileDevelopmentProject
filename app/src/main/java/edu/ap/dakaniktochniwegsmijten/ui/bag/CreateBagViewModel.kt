@@ -10,7 +10,8 @@ data class CreateBagUiState(
     val title: String = "",
     val description: String = "",
     val priceInput: String = "",
-    val originalValueInput: String = ""
+    val originalValueInput: String = "",
+    val quantityInput: String = ""
 )
 
 class CreateBagViewModel : ViewModel() {
@@ -31,5 +32,9 @@ class CreateBagViewModel : ViewModel() {
 
     fun updateOriginalValue(value: String) {
         _uiState.update { it.copy(originalValueInput = value) }
+    }
+
+    fun updateQuantity(value: String) {
+        _uiState.update { it.copy(quantityInput = value) }
     }
 }

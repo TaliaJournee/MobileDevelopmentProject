@@ -74,5 +74,14 @@ fun CreateBagScreen(
             singleLine = true,
             modifier = Modifier.fillMaxWidth()
         )
+
+        OutlinedTextField(
+            value = uiState.quantityInput,
+            onValueChange = viewModel::updateQuantity,
+            label = { Text(stringResource(R.string.create_bag_quantity_label)) },
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+            singleLine = true,
+            modifier = Modifier.fillMaxWidth()
+        )
     }
 }
