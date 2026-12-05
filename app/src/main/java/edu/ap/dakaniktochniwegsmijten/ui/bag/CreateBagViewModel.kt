@@ -17,6 +17,12 @@ data class CreateBagUiState(
     val pickupStartInput: String = "",
     val pickupEndInput: String = ""
 ) {
+    val quantity: Int?
+        get() = quantityInput.toIntOrNull()?.takeIf { it > 0 }
+
+    val hasInvalidQuantity: Boolean
+        get() = quantityInput.isNotEmpty() && quantity == null
+
     val hasInvalidPickupStart: Boolean
         get() = pickupStartInput.length >= 5 &&
                 !pickupTimePattern.matches(pickupStartInput)

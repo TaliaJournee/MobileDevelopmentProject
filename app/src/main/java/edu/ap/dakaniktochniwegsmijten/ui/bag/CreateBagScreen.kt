@@ -78,6 +78,12 @@ fun CreateBagScreen(
         OutlinedTextField(
             value = uiState.quantityInput,
             onValueChange = viewModel::updateQuantity,
+            isError = uiState.hasInvalidQuantity,
+            supportingText = if (uiState.hasInvalidQuantity) {
+                { Text(stringResource(R.string.create_bag_invalid_quantity)) }
+            } else {
+                null
+            },
             label = { Text(stringResource(R.string.create_bag_quantity_label)) },
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
             singleLine = true,
