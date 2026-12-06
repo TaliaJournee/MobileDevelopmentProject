@@ -42,6 +42,8 @@ import coil.request.ImageRequest
 import coil.size.Precision
 import coil.size.Scale
 import edu.ap.dakaniktochniwegsmijten.data.bag.BagPhotoResize
+import edu.ap.dakaniktochniwegsmijten.data.bag.bagPhotoRequest
+import edu.ap.dakaniktochniwegsmijten.data.bag.encodeSelectedBagPhoto
 
 @Composable
 fun CreateBagScreen(
@@ -164,14 +166,7 @@ fun CreateBagScreen(
 
         uiState.selectedPhotoUri?.let { uri ->
             val photoRequest = remember(context, uri) {
-                ImageRequest.Builder(context)
-                    .data(uri)
-                    .size(BagPhotoResize.MAX_SIDE_PX, BagPhotoResize.MAX_SIDE_PX)
-                    .scale(Scale.FIT)
-                    .precision(Precision.INEXACT)
-                    .allowHardware(false)
-                    .transformations(BagPhotoResize)
-                    .build()
+                bagPhotoRequest(context, uri)
             }
             AsyncImage(
                 model = photoRequest,
@@ -273,7 +268,12 @@ fun CreateBagScreen(
         )
 
         Button(
-            onClick = { viewModel.publishBag(ownerId) },
+            onClick = {
+                val appContext = context.applicationContext
+                viewModel.publishBag(ownerId) { uri ->
+                    encodeSelectedBagPhoto(appContext, uri)
+                }
+            },
             enabled = canEdit,
             modifier = Modifier.fillMaxWidth()
         ) {

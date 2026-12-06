@@ -137,7 +137,10 @@ class CreateBagViewModel(
     private val _uiState = MutableStateFlow(CreateBagUiState())
     val uiState: StateFlow<CreateBagUiState> = _uiState.asStateFlow()
 
-    fun publishBag(ownerId: String) {
+    fun publishBag(
+        ownerId: String,
+        encodePhoto: suspend (String) -> String
+    ) {
         val form = _uiState.value
         if (form.publishStatus == BagPublishStatus.Publishing ||
             form.publishStatus == BagPublishStatus.Published
@@ -157,7 +160,11 @@ class CreateBagViewModel(
                     if (bag == null) {
                         BagPublishStatus.InvalidForm
                     } else {
-                        bagRepository.createBag(bag)
+                        val photoBase64 = form.selectedPhotoUri?.let { uri ->
+                            encodePhoto(uri)
+                        }.orEmpty()
+
+                        bagRepository.createBag(bag.copy(photoBase64 = photoBase64))
                         BagPublishStatus.Published
                     }
                 }
