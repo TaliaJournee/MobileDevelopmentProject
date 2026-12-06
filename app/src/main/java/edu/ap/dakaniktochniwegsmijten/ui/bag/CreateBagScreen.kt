@@ -29,6 +29,14 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.ui.layout.ContentScale
 import coil.compose.AsyncImage
+import android.net.Uri
+import android.widget.Toast
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalContext
+import androidx.core.content.FileProvider
+import java.io.File
 
 @Composable
 fun CreateBagScreen(
@@ -46,6 +54,23 @@ fun CreateBagScreen(
     ) { uri ->
         if (uri != null) {
             viewModel.selectPhoto(uri.toString())
+        }
+    }
+    val context = LocalContext.current
+    var pendingCameraUri by rememberSaveable { mutableStateOf<Uri?>(null) }
+
+    val cameraLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.TakePicture()
+    ) { saved ->
+        val uri = pendingCameraUri
+        pendingCameraUri = null
+
+        if (uri != null) {
+            if (saved) {
+                viewModel.selectPhoto(uri.toString())
+            } else {
+                context.contentResolver.delete(uri, null, null)
+            }
         }
     }
 
@@ -95,6 +120,41 @@ fun CreateBagScreen(
                 R.string.create_bag_change_photo
             }
             Text(stringResource(label))
+        }
+
+        OutlinedButton(
+            onClick = {
+                var photoFile: File? = null
+
+                try {
+                    val directory = File(context.cacheDir, "bag_photos")
+                    directory.mkdirs()
+
+                    val file = File.createTempFile("bag_", ".jpg", directory)
+                    photoFile = file
+
+                    val uri = FileProvider.getUriForFile(
+                        context,
+                        "${context.packageName}.bagphotos",
+                        file
+                    )
+
+                    pendingCameraUri = uri
+                    cameraLauncher.launch(uri)
+                } catch (exception: Exception) {
+                    pendingCameraUri = null
+                    photoFile?.delete()
+                    Toast.makeText(
+                        context,
+                        R.string.create_bag_camera_failed,
+                        Toast.LENGTH_LONG
+                    ).show()
+                }
+            },
+            enabled = canEdit && pendingCameraUri == null,
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text(stringResource(R.string.create_bag_take_photo))
         }
 
         uiState.selectedPhotoUri?.let { uri ->

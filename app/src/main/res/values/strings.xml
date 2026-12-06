@@ -88,4 +88,6 @@
     <string name="create_bag_choose_photo">Kies een foto uit de galerij</string>
     <string name="create_bag_change_photo">Kies een andere foto</string>
     <string name="create_bag_photo_preview">Voorbeeld van de gekozen pakketfoto</string>
+    <string name="create_bag_take_photo">Neem een foto</string>
+    <string name="create_bag_camera_failed">De camera kon de foto niet maken. Probeer opnieuw of kies een foto uit de galerij.</string>
 </resources>
