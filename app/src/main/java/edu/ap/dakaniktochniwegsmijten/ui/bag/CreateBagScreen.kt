@@ -37,6 +37,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.core.content.FileProvider
 import java.io.File
+import androidx.compose.runtime.remember
+import coil.request.ImageRequest
+import coil.size.Precision
+import coil.size.Scale
+import edu.ap.dakaniktochniwegsmijten.data.bag.BagPhotoResize
 
 @Composable
 fun CreateBagScreen(
@@ -158,8 +163,18 @@ fun CreateBagScreen(
         }
 
         uiState.selectedPhotoUri?.let { uri ->
+            val photoRequest = remember(context, uri) {
+                ImageRequest.Builder(context)
+                    .data(uri)
+                    .size(BagPhotoResize.MAX_SIDE_PX, BagPhotoResize.MAX_SIDE_PX)
+                    .scale(Scale.FIT)
+                    .precision(Precision.INEXACT)
+                    .allowHardware(false)
+                    .transformations(BagPhotoResize)
+                    .build()
+            }
             AsyncImage(
-                model = uri,
+                model = photoRequest,
                 contentDescription = stringResource(R.string.create_bag_photo_preview),
                 contentScale = ContentScale.Fit,
                 modifier = Modifier
