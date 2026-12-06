@@ -85,4 +85,7 @@
     <string name="create_bag_store_missing">Je hebt nog geen geregistreerde winkel.</string>
     <string name="create_bag_publish_failed">Publiceren is mislukt. Probeer het opnieuw.</string>
     <string name="create_bag_published">Je pakket is gepubliceerd.</string>
+    <string name="create_bag_choose_photo">Kies een foto uit de galerij</string>
+    <string name="create_bag_change_photo">Kies een andere foto</string>
+    <string name="create_bag_photo_preview">Voorbeeld van de gekozen pakketfoto</string>
 </resources>

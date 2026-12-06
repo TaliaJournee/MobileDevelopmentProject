@@ -66,6 +66,7 @@ dependencies {
     implementation(libs.retrofit.core)
     implementation(libs.retrofit.converter.gson)
     implementation(libs.androidx.room.runtime)
+    implementation(libs.coil.compose)
     ksp(libs.androidx.room.compiler)
 }
 

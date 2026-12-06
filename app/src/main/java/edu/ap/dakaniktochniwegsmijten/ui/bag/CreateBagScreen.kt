@@ -22,6 +22,13 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.material3.Button
 import androidx.compose.material3.LinearProgressIndicator
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.height
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.ui.layout.ContentScale
+import coil.compose.AsyncImage
 
 @Composable
 fun CreateBagScreen(
@@ -34,6 +41,13 @@ fun CreateBagScreen(
     val isPublishing = uiState.publishStatus == BagPublishStatus.Publishing
     val isPublished = uiState.publishStatus == BagPublishStatus.Published
     val canEdit = !isPublishing && !isPublished
+    val photoPicker = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.PickVisualMedia()
+    ) { uri ->
+        if (uri != null) {
+            viewModel.selectPhoto(uri.toString())
+        }
+    }
 
     Column(
         modifier = modifier
@@ -65,6 +79,34 @@ fun CreateBagScreen(
             modifier = Modifier.fillMaxWidth(),
             minLines = 3
         )
+
+        OutlinedButton(
+            onClick = {
+                photoPicker.launch(
+                    PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
+                )
+            },
+            enabled = canEdit,
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            val label = if (uiState.selectedPhotoUri == null) {
+                R.string.create_bag_choose_photo
+            } else {
+                R.string.create_bag_change_photo
+            }
+            Text(stringResource(label))
+        }
+
+        uiState.selectedPhotoUri?.let { uri ->
+            AsyncImage(
+                model = uri,
+                contentDescription = stringResource(R.string.create_bag_photo_preview),
+                contentScale = ContentScale.Fit,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(180.dp)
+            )
+        }
 
         OutlinedTextField(
             value = uiState.priceInput,

@@ -59,6 +59,7 @@ enum class BagPublishStatus {
 data class CreateBagUiState(
     val title: String = "",
     val description: String = "",
+    val selectedPhotoUri: String? = null,
     val priceInput: String = "",
     val originalValueInput: String = "",
     val quantityInput: String = "",
@@ -168,6 +169,10 @@ class CreateBagViewModel(
 
             _uiState.update { it.copy(publishStatus = result) }
         }
+    }
+
+    fun selectPhoto(uri: String) {
+        _uiState.update { it.copy(selectedPhotoUri = uri) }
     }
 
     fun updateTitle(title: String) {
