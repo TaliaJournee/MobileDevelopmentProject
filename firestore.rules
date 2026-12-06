@@ -95,7 +95,12 @@ service cloud.firestore {
           && data.pickupStart is timestamp
           && data.pickupEnd is timestamp && data.pickupEnd > data.pickupStart
           && data.active == true
-          && data.photoBase64 == '';
+          && data.photoBase64 is string
+          && data.photoBase64.size() <= 900000
+          && (
+            data.photoBase64 == ''
+            || data.photoBase64.matches('/9j/[A-Za-z0-9+/]*={0,2}')
+          );
       }
 
       allow create: if request.auth != null
