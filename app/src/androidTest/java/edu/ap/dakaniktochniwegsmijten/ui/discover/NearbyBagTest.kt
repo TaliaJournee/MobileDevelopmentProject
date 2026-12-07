@@ -19,6 +19,7 @@ class NearbyBagTest {
 
         val nearBag = CustomerBagSummary(
             id = "z-near",
+            storeId = "near-store",
             storeName = "Near store",
             title = "Near bag",
             price = 4.0,
@@ -31,6 +32,7 @@ class NearbyBagTest {
         )
         val farBag = nearBag.copy(
             id = "a-far",
+            storeId = "far-store",
             location = FirestoreGeoPoint(51.20, 4.49)
         )
         val endingNow = nearBag.copy(

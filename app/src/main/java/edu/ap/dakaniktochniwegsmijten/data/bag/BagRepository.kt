@@ -17,6 +17,7 @@ data class MerchantBagSummary(
 
 data class CustomerBagSummary(
     val id: String,
+    val storeId: String,
     val storeName: String,
     val title: String,
     val price: Double,
@@ -96,6 +97,7 @@ class BagRepository(
                 snapshot.documents.map { document ->
                     CustomerBagSummary(
                         id = document.id,
+                        storeId = checkNotNull(document.getString("storeId")),
                         storeName = checkNotNull(document.getString("storeName")),
                         title = checkNotNull(document.getString("title")),
                         price = checkNotNull(document.getDouble("price")),
