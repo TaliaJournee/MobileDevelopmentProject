@@ -14,6 +14,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.ui.text.style.TextDecoration
+import android.text.format.DateFormat
+import androidx.compose.ui.platform.LocalContext
 
 @Composable
 fun DiscoverScreen(
@@ -23,6 +25,7 @@ fun DiscoverScreen(
     modifier: Modifier = Modifier
 ) {
     val municipality = uiState.municipality
+    val timeFormat = DateFormat.getTimeFormat(LocalContext.current)
 
     Column(
         modifier = modifier
@@ -97,6 +100,14 @@ fun DiscoverScreen(
                                 ),
                                 style = MaterialTheme.typography.bodySmall,
                                 textDecoration = TextDecoration.LineThrough
+                            )
+                            Text(
+                                text = stringResource(
+                                    R.string.discover_bag_pickup_window,
+                                    timeFormat.format(nearbyBag.bag.pickupStart.toDate()),
+                                    timeFormat.format(nearbyBag.bag.pickupEnd.toDate())
+                                ),
+                                style = MaterialTheme.typography.bodyMedium
                             )
                             Text(
                                 text = stringResource(
