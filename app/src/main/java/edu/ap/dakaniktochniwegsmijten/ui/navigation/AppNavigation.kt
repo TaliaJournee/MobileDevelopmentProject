@@ -50,6 +50,7 @@ import edu.ap.dakaniktochniwegsmijten.ui.map.MapViewModel
 import edu.ap.dakaniktochniwegsmijten.ui.discover.DiscoverScreen
 import edu.ap.dakaniktochniwegsmijten.ui.discover.DiscoverViewModel
 import edu.ap.dakaniktochniwegsmijten.ui.map.storeMarkersFor
+import android.net.Uri
 
 private const val SESSION_ROUTE = "session"
 private const val LOGIN_ROUTE = "login"
@@ -57,7 +58,7 @@ private const val REGISTER_ROUTE = "register"
 private const val MERCHANT_ROUTE = "merchant"
 private const val CREATE_BAG_ROUTE = "merchant/create-bag"
 private const val MERCHANT_BAGS_ROUTE = "merchant/bags"
-private const val DISCOVER_SELECTED_BAG_ID = "discover_selected_bag_id"
+private const val BAG_DETAILS_ROUTE = "bag-details"
 private const val DISCOVER_STORE_FILTER = "discover_store_filter"
 
 private enum class CustomerDestination(
@@ -218,11 +219,19 @@ fun AppNavigation(
                             discoverEntry.savedStateHandle.set<String?>(DISCOVER_STORE_FILTER, null)
                         },
                         onBagSelected = { bagId ->
-                            discoverEntry.savedStateHandle[DISCOVER_SELECTED_BAG_ID] = bagId
+                            navController.navigate("$BAG_DETAILS_ROUTE/${Uri.encode(bagId)}") {
+                                launchSingleTop = true
+                            }
                         },
                         hasSelectedLocation = mapState.selectedLatitude != null &&
                                 mapState.selectedLongitude != null
                     )                }
+            }
+
+            composable("$BAG_DETAILS_ROUTE/{bagId}") {
+                if (isCustomerReady) {
+                    PlaceholderScreen(R.string.bag_details_title)
+                }
             }
 
             composable(CustomerDestination.Map.route) { mapEntry ->
