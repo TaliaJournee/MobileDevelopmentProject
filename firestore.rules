@@ -104,6 +104,11 @@ service cloud.firestore {
       }
 
       allow list: if request.auth != null
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'customer'
+        && resource.data.active == true
+        && resource.data.quantityLeft > 0;
+
+      allow list: if request.auth != null
         && resource.data.storeId == request.auth.uid
         && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'merchant';
 
