@@ -49,6 +49,7 @@ import androidx.compose.runtime.remember
 import edu.ap.dakaniktochniwegsmijten.ui.map.MapViewModel
 import edu.ap.dakaniktochniwegsmijten.ui.discover.DiscoverScreen
 import edu.ap.dakaniktochniwegsmijten.ui.discover.DiscoverViewModel
+import edu.ap.dakaniktochniwegsmijten.ui.map.storeMarkersFor
 
 private const val SESSION_ROUTE = "session"
 private const val LOGIN_ROUTE = "login"
@@ -219,7 +220,27 @@ fun AppNavigation(
                         viewModelStoreOwner = discoverEntry
                     )
 
-                    MapScreen(mapViewModel = customerMapViewModel)
+                    val discoverViewModel: DiscoverViewModel = viewModel(
+                        viewModelStoreOwner = discoverEntry
+                    )
+                    val mapState by customerMapViewModel.uiState.collectAsStateWithLifecycle()
+                    val nearbyBagsState by discoverViewModel.nearbyBagsUiState.collectAsStateWithLifecycle()
+
+                    LaunchedEffect(mapState.selectedLatitude, mapState.selectedLongitude) {
+                        discoverViewModel.onLocationSelected(
+                            latitude = mapState.selectedLatitude,
+                            longitude = mapState.selectedLongitude
+                        )
+                    }
+
+                    val storeMarkers = remember(nearbyBagsState.bags) {
+                        storeMarkersFor(nearbyBagsState.bags.map { it.bag })
+                    }
+
+                    MapScreen(
+                        mapViewModel = customerMapViewModel,
+                        storeMarkers = storeMarkers
+                    )
                 }
             }
 
