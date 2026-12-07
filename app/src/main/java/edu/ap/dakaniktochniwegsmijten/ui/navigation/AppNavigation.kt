@@ -228,9 +228,35 @@ fun AppNavigation(
                     )                }
             }
 
-            composable("$BAG_DETAILS_ROUTE/{bagId}") {
+            composable("$BAG_DETAILS_ROUTE/{bagId}") { detailsEntry ->
                 if (isCustomerReady) {
-                    PlaceholderScreen(R.string.bag_details_title)
+                    val discoverEntry = remember(detailsEntry) {
+                        navController.getBackStackEntry(CustomerDestination.Discover.route)
+                    }
+                    val discoverViewModel: DiscoverViewModel = viewModel(
+                        viewModelStoreOwner = discoverEntry
+                    )
+                    val state by discoverViewModel.nearbyBagsUiState.collectAsStateWithLifecycle()
+                    val bagId = detailsEntry.arguments?.getString("bagId")
+                    val bag = state.bags.firstOrNull { it.bag.id == bagId }?.bag
+
+                    Column(modifier = Modifier.padding(16.dp)) {
+                        Text(
+                            text = stringResource(R.string.bag_details_title),
+                            style = MaterialTheme.typography.headlineSmall
+                        )
+                        when {
+                            state.isLoading -> Text(stringResource(R.string.discover_bags_loading))
+                            state.loadFailed -> Text(stringResource(R.string.discover_bags_load_failed))
+                            bag == null -> Text(stringResource(R.string.bag_details_unavailable))
+                            else -> {
+                                Text(bag.title, style = MaterialTheme.typography.titleLarge)
+                                if (bag.description.isNotBlank()) {
+                                    Text(bag.description)
+                                }
+                            }
+                        }
+                    }
                 }
             }
 

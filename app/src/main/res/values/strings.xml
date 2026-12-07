@@ -120,4 +120,5 @@
     <string name="discover_distance_km">%1$d km</string>
     <string name="discover_all_categories">Alle categorieën</string>
     <string name="bag_details_title">Pakketdetails</string>
+    <string name="bag_details_unavailable">Dit pakket is niet meer beschikbaar.</string>
 </resources>

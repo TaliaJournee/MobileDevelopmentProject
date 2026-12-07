@@ -26,7 +26,8 @@ data class CustomerBagSummary(
     val pickupStart: Timestamp,
     val pickupEnd: Timestamp,
     val location: GeoPoint,
-    val photoBase64: String
+    val photoBase64: String,
+    val description: String = ""
 )
 
 class BagRepository(
@@ -106,7 +107,8 @@ class BagRepository(
                         pickupStart = checkNotNull(document.getTimestamp("pickupStart")),
                         pickupEnd = checkNotNull(document.getTimestamp("pickupEnd")),
                         location = checkNotNull(document.getGeoPoint("location")),
-                        photoBase64 = document.getString("photoBase64").orEmpty()
+                        photoBase64 = document.getString("photoBase64").orEmpty(),
+                        description = document.getString("description").orEmpty()
                     )
                 }
             }
