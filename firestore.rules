@@ -59,7 +59,9 @@ service cloud.firestore {
           && data.city is string;
       }
 
-      allow get: if isStoreMerchant();
+      allow get: if isStoreMerchant()
+        || (request.auth != null
+          && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'customer');
       allow create: if isStoreMerchant() && isValidStore();
     }
 
