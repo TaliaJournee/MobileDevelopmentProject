@@ -50,6 +50,10 @@ import edu.ap.dakaniktochniwegsmijten.ui.map.MapViewModel
 import edu.ap.dakaniktochniwegsmijten.ui.discover.DiscoverScreen
 import edu.ap.dakaniktochniwegsmijten.ui.discover.DiscoverViewModel
 import edu.ap.dakaniktochniwegsmijten.ui.map.storeMarkersFor
+import android.text.format.DateFormat
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.ui.platform.LocalContext
 import android.net.Uri
 
 private const val SESSION_ROUTE = "session"
@@ -240,7 +244,11 @@ fun AppNavigation(
                     val bagId = detailsEntry.arguments?.getString("bagId")
                     val bag = state.bags.firstOrNull { it.bag.id == bagId }?.bag
 
-                    Column(modifier = Modifier.padding(16.dp)) {
+                    Column(
+                        modifier = Modifier
+                            .verticalScroll(rememberScrollState())
+                            .padding(16.dp)
+                    ) {
                         Text(
                             text = stringResource(R.string.bag_details_title),
                             style = MaterialTheme.typography.headlineSmall
@@ -250,10 +258,24 @@ fun AppNavigation(
                             state.loadFailed -> Text(stringResource(R.string.discover_bags_load_failed))
                             bag == null -> Text(stringResource(R.string.bag_details_unavailable))
                             else -> {
+                                val timeFormat = DateFormat.getTimeFormat(LocalContext.current)
+
                                 Text(bag.title, style = MaterialTheme.typography.titleLarge)
+                                Text(bag.storeName, style = MaterialTheme.typography.titleMedium)
+
                                 if (bag.description.isNotBlank()) {
                                     Text(bag.description)
                                 }
+
+                                Text(stringResource(R.string.discover_bag_price, bag.price))
+                                Text(
+                                    stringResource(
+                                        R.string.discover_bag_pickup_window,
+                                        timeFormat.format(bag.pickupStart.toDate()),
+                                        timeFormat.format(bag.pickupEnd.toDate())
+                                    )
+                                )
+                                Text(stringResource(R.string.discover_bag_quantity_left, bag.quantityLeft))
                             }
                         }
                     }
