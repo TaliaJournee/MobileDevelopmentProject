@@ -81,6 +81,7 @@ fun DiscoverScreen(
                         key = { it.bag.id }
                     ) { nearbyBag ->
                         Column {
+                            BagThumbnail(photoBase64 = nearbyBag.bag.photoBase64)
                             Text(
                                 text = nearbyBag.bag.title,
                                 style = MaterialTheme.typography.titleMedium
