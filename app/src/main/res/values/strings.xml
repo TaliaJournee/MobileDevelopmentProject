@@ -107,4 +107,5 @@
     <string name="discover_bags_load_failed">De pakketten konden niet worden opgehaald.</string>
     <string name="discover_bags_empty">Er zijn momenteel geen beschikbare pakketten.</string>
     <string name="discover_bag_distance">Afstand: %1$.2f km</string>
+    <string name="discover_bag_quantity_left">Nog beschikbaar: %1$d</string>
 </resources>

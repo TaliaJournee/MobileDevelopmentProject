@@ -92,6 +92,13 @@ fun DiscoverScreen(
                                 ),
                                 style = MaterialTheme.typography.bodyMedium
                             )
+                            Text(
+                                text = stringResource(
+                                    R.string.discover_bag_quantity_left,
+                                    nearbyBag.bag.quantityLeft
+                                ),
+                                style = MaterialTheme.typography.bodyMedium
+                            )
                         }
                     }
                 }
