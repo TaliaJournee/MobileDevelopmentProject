@@ -45,6 +45,7 @@ import android.content.Intent
 import android.net.Uri
 import android.provider.Settings
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.MaterialTheme
 
 private enum class LocationAccess {
     NONE,
@@ -164,6 +165,15 @@ fun MapScreen(
         }
     }
 
+    var selectedStoreId by rememberSaveable { mutableStateOf<String?>(null) }
+    val selectedStore = storeMarkers.firstOrNull { it.storeId == selectedStoreId }
+
+    LaunchedEffect(selectedStoreId, selectedStore) {
+        if (selectedStoreId != null && selectedStore == null) {
+            selectedStoreId = null
+        }
+    }
+
     DisposableEffect(mapView, storeMarkers) {
         val overlays = storeMarkers.map { store ->
             Marker(mapView).apply {
@@ -171,6 +181,10 @@ fun MapScreen(
                 title = store.storeName
                 position = GeoPoint(store.latitude, store.longitude)
                 setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_BOTTOM)
+                setOnMarkerClickListener { _, _ ->
+                    selectedStoreId = store.storeId
+                    true
+                }
             }
         }
 
@@ -321,6 +335,14 @@ fun MapScreen(
         ) {
             Text(stringResource(R.string.map_place_pin))
           }
+        }
+
+        selectedStore?.let { store ->
+            Text(
+                text = stringResource(R.string.map_selected_store, store.storeName),
+                style = MaterialTheme.typography.titleMedium,
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
+            )
         }
 
         AndroidView(
