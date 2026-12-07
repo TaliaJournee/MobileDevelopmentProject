@@ -37,4 +37,25 @@ class BagRepository(
                 }
             }
     }
+
+    fun observeReservationCounts(storeId: String): Flow<Map<String, Int>> {
+        require(storeId.isNotBlank()) { "Store ID must not be blank." }
+
+        return firestore.collection("reservations")
+            .whereEqualTo("storeId", storeId)
+            .snapshots()
+            .map { snapshot ->
+                snapshot.documents
+                    .filter { document ->
+                        val status = document.getString("status")
+                        status == "reserved" || status == "collected"
+                    }
+                    .groupingBy { document ->
+                        checkNotNull(document.getString("bagId")) {
+                            "Reservation ${document.id} is missing its bag ID."
+                        }
+                    }
+                    .eachCount()
+            }
+    }
 }
