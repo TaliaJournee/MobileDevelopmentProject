@@ -114,4 +114,5 @@
     <string name="map_selected_store">Gekozen winkel: %1$s</string>
     <string name="map_view_store_bags">Bekijk</string>
     <string name="discover_show_all_stores">Alle winkels tonen</string>
+    <string name="discover_within_five_km">Binnen 5 km</string>
 </resources>

@@ -17,6 +17,11 @@ import androidx.compose.ui.text.style.TextDecoration
 import android.text.format.DateFormat
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.FilterChip
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 
 @Composable
 fun DiscoverScreen(
@@ -28,10 +33,12 @@ fun DiscoverScreen(
     modifier: Modifier = Modifier
 ) {
     val municipality = uiState.municipality
-    val visibleBags = if (storeFilter == null) {
-        nearbyBagsState.bags
-    } else {
-        nearbyBagsState.bags.filter { it.bag.storeId == storeFilter }
+    var withinFiveKm by rememberSaveable { mutableStateOf(false) }
+
+    val visibleBags = nearbyBagsState.bags.filter { nearbyBag ->
+        val matchesStore = storeFilter == null || nearbyBag.bag.storeId == storeFilter
+        val matchesDistance = !withinFiveKm || nearbyBag.distanceMeters <= 5_000.0
+        matchesStore && matchesDistance
     }
     val timeFormat = DateFormat.getTimeFormat(LocalContext.current)
 
@@ -64,6 +71,11 @@ fun DiscoverScreen(
         }
 
         if (hasSelectedLocation) {
+            FilterChip(
+                selected = withinFiveKm,
+                onClick = { withinFiveKm = !withinFiveKm },
+                label = { Text(stringResource(R.string.discover_within_five_km)) }
+            )
             if (storeFilter != null) {
                 TextButton(onClick = onShowAllStores) {
                     Text(stringResource(R.string.discover_show_all_stores))
