@@ -6,11 +6,26 @@ import com.google.firebase.firestore.snapshots
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.combine
+import com.google.firebase.Timestamp
+import com.google.firebase.firestore.GeoPoint
 
 data class MerchantBagSummary(
     val id: String,
     val title: String,
     val reservationCount: Int = 0
+)
+
+data class CustomerBagSummary(
+    val id: String,
+    val storeName: String,
+    val title: String,
+    val price: Double,
+    val originalValue: Double,
+    val quantityLeft: Int,
+    val pickupStart: Timestamp,
+    val pickupEnd: Timestamp,
+    val location: GeoPoint,
+    val photoBase64: String
 )
 
 class BagRepository(
