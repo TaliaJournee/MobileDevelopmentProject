@@ -63,7 +63,7 @@ service cloud.firestore {
       allow create: if isStoreMerchant() && isValidStore();
     }
 
-        match /bags/{bagId} {
+     match /bags/{bagId} {
       function matchesMerchantStore(data) {
         let uid = request.auth.uid;
         let store = get(/databases/$(database)/documents/stores/$(uid)).data;
@@ -102,6 +102,10 @@ service cloud.firestore {
             || data.photoBase64.matches('/9j/[A-Za-z0-9+/]*={0,2}')
           );
       }
+
+      allow list: if request.auth != null
+        && resource.data.storeId == request.auth.uid
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'merchant';
 
       allow create: if request.auth != null
         && matchesMerchantStore(request.resource.data)
