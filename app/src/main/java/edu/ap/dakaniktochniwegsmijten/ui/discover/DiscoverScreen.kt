@@ -22,6 +22,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.rememberScrollState
 
 @Composable
 fun DiscoverScreen(
@@ -33,11 +36,13 @@ fun DiscoverScreen(
     modifier: Modifier = Modifier
 ) {
     val municipality = uiState.municipality
-    var withinFiveKm by rememberSaveable { mutableStateOf(false) }
+    var maxDistanceKm by rememberSaveable { mutableStateOf<Int?>(null) }
+    val maxDistanceMeters = maxDistanceKm?.times(1_000.0)
 
     val visibleBags = nearbyBagsState.bags.filter { nearbyBag ->
         val matchesStore = storeFilter == null || nearbyBag.bag.storeId == storeFilter
-        val matchesDistance = !withinFiveKm || nearbyBag.distanceMeters <= 5_000.0
+        val matchesDistance = maxDistanceMeters == null ||
+                nearbyBag.distanceMeters <= maxDistanceMeters
         matchesStore && matchesDistance
     }
     val timeFormat = DateFormat.getTimeFormat(LocalContext.current)
@@ -71,11 +76,32 @@ fun DiscoverScreen(
         }
 
         if (hasSelectedLocation) {
-            FilterChip(
-                selected = withinFiveKm,
-                onClick = { withinFiveKm = !withinFiveKm },
-                label = { Text(stringResource(R.string.discover_within_five_km)) }
+            Text(
+                text = stringResource(R.string.discover_max_distance),
+                modifier = Modifier.padding(top = 8.dp),
+                style = MaterialTheme.typography.labelLarge
             )
+
+            Row(
+                modifier = Modifier.horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                listOf(null, 1, 5, 10).forEach { distanceKm ->
+                    FilterChip(
+                        selected = maxDistanceKm == distanceKm,
+                        onClick = { maxDistanceKm = distanceKm },
+                        label = {
+                            Text(
+                                text = if (distanceKm == null) {
+                                    stringResource(R.string.discover_distance_unlimited)
+                                } else {
+                                    stringResource(R.string.discover_distance_km, distanceKm)
+                                }
+                            )
+                        }
+                    )
+                }
+            }
             if (storeFilter != null) {
                 TextButton(onClick = onShowAllStores) {
                     Text(stringResource(R.string.discover_show_all_stores))

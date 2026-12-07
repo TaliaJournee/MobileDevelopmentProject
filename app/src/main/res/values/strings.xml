@@ -115,4 +115,7 @@
     <string name="map_view_store_bags">Bekijk</string>
     <string name="discover_show_all_stores">Alle winkels tonen</string>
     <string name="discover_within_five_km">Binnen 5 km</string>
+    <string name="discover_max_distance">Maximale afstand</string>
+    <string name="discover_distance_unlimited">Onbeperkt</string>
+    <string name="discover_distance_km">%1$d km</string>
 </resources>
