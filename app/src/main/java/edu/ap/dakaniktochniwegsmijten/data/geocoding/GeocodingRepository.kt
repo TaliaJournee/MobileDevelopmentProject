@@ -12,7 +12,8 @@ class GeocodingRepository(
     private val addressDao: CachedAddressDao
 ) {
     suspend fun findStoreAddress(latitude: Double, longitude: Double): StoreAddress? {
-        val key = CachedAddress.keyForStorePin(latitude, longitude)
+        val zoom = 18
+        val key = CachedAddress.keyForLocation(latitude, longitude, zoom)
         addressDao.findByKey(key)?.let { return it.address }
 
         return requestMutex.withLock {
@@ -24,7 +25,8 @@ class GeocodingRepository(
             }
 
             val response = try {
-                api.reverseLocation(latitude, longitude, zoom = 18)            } finally {
+                api.reverseLocation(latitude, longitude, zoom)
+            } finally {
                 nextRequestAtMillis = SystemClock.elapsedRealtime() + 1_000L
             }
 

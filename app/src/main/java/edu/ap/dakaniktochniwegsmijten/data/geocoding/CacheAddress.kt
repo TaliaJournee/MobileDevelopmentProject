@@ -13,10 +13,10 @@ data class CachedAddress(
     val fetchedAt: Long
 ) {
     companion object {
-        fun keyForStorePin(latitude: Double, longitude: Double): String {
+        fun keyForLocation(latitude: Double, longitude: Double, zoom: Int): String {
             val latitudeE4 = (latitude * 10_000).roundToInt()
             val longitudeE4 = (longitude * 10_000).roundToInt()
-            return "18:$latitudeE4:$longitudeE4"
+            return "$zoom:$latitudeE4:$longitudeE4"
         }
     }
 }
