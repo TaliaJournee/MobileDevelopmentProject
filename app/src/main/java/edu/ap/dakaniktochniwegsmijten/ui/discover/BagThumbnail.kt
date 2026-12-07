@@ -21,7 +21,10 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 @Composable
-fun BagThumbnail(photoBase64: String) {
+fun BagThumbnail(
+    photoBase64: String,
+    modifier: Modifier = Modifier.size(80.dp)
+) {
     if (photoBase64.isBlank()) return
 
     var image by remember(photoBase64) { mutableStateOf<ImageBitmap?>(null) }
@@ -43,9 +46,7 @@ fun BagThumbnail(photoBase64: String) {
             bitmap = bitmap,
             contentDescription = null,
             contentScale = ContentScale.Crop,
-            modifier = Modifier
-                .size(80.dp)
-                .clip(MaterialTheme.shapes.small)
+            modifier = modifier.clip(MaterialTheme.shapes.small)
         )
     }
 }

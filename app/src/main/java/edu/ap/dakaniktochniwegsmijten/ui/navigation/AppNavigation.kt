@@ -54,6 +54,9 @@ import android.text.format.DateFormat
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import edu.ap.dakaniktochniwegsmijten.ui.discover.BagThumbnail
 import android.net.Uri
 
 private const val SESSION_ROUTE = "session"
@@ -259,6 +262,11 @@ fun AppNavigation(
                             bag == null -> Text(stringResource(R.string.bag_details_unavailable))
                             else -> {
                                 val timeFormat = DateFormat.getTimeFormat(LocalContext.current)
+
+                                BagThumbnail(
+                                    photoBase64 = bag.photoBase64,
+                                    modifier = Modifier.fillMaxWidth().height(180.dp)
+                                )
 
                                 Text(bag.title, style = MaterialTheme.typography.titleLarge)
                                 Text(bag.storeName, style = MaterialTheme.typography.titleMedium)
