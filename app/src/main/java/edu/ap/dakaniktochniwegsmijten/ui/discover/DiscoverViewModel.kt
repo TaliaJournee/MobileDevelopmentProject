@@ -11,11 +11,27 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import edu.ap.dakaniktochniwegsmijten.data.bag.BagRepository
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onStart
+import kotlinx.coroutines.flow.stateIn
+import org.osmdroid.util.GeoPoint
 
 data class DiscoverUiState(
     val municipality: String? = null,
     val isLookingUpMunicipality: Boolean = false,
     val municipalityUnavailable: Boolean = false
+)
+
+data class NearbyBagsUiState(
+    val bags: List<NearbyBag> = emptyList(),
+    val isLoading: Boolean = false,
+    val loadFailed: Boolean = false
 )
 
 class DiscoverViewModel(application: Application) : AndroidViewModel(application) {
@@ -27,8 +43,38 @@ class DiscoverViewModel(application: Application) : AndroidViewModel(application
 
     private val _uiState = MutableStateFlow(DiscoverUiState())
     val uiState: StateFlow<DiscoverUiState> = _uiState.asStateFlow()
+    private val bagRepository = BagRepository()
+    private val selectedPin = MutableStateFlow<Pair<Double, Double>?>(null)
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    val nearbyBagsUiState: StateFlow<NearbyBagsUiState> = selectedPin
+        .flatMapLatest { pin ->
+            if (pin == null) {
+                flowOf(NearbyBagsUiState())
+            } else {
+                val customerLocation = GeoPoint(pin.first, pin.second)
+
+                bagRepository.observeActiveBagsWithStock()
+                    .flatMapLatest { bags ->
+                        observeNearbyBagsUntilExpiry(bags, customerLocation)
+                    }
+                    .map { nearbyBags -> NearbyBagsUiState(bags = nearbyBags) }
+                    .onStart { emit(NearbyBagsUiState(isLoading = true)) }
+                    .catch { emit(NearbyBagsUiState(loadFailed = true)) }
+            }
+        }
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(replayExpirationMillis = 0),
+            initialValue = NearbyBagsUiState()
+        )
 
     fun onLocationSelected(latitude: Double?, longitude: Double?) {
+        selectedPin.value = if (latitude != null && longitude != null) {
+            latitude to longitude
+        } else {
+            null
+        }
         lookupJob?.cancel()
 
         if (latitude == null || longitude == null) {
