@@ -57,6 +57,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import edu.ap.dakaniktochniwegsmijten.ui.discover.BagThumbnail
+import androidx.compose.runtime.key
+import org.osmdroid.util.GeoPoint
 import android.net.Uri
 
 private const val SESSION_ROUTE = "session"
@@ -284,6 +286,15 @@ fun AppNavigation(
                                     )
                                 )
                                 Text(stringResource(R.string.discover_bag_quantity_left, bag.quantityLeft))
+                                key(bag.id, bag.location.latitude, bag.location.longitude) {
+                                    MapScreen(
+                                        modifier = Modifier.fillMaxWidth().height(180.dp),
+                                        fixedPin = GeoPoint(
+                                            bag.location.latitude,
+                                            bag.location.longitude
+                                        )
+                                    )
+                                }
                             }
                         }
                     }
