@@ -45,6 +45,8 @@ import edu.ap.dakaniktochniwegsmijten.ui.store.StoreScreen
 import edu.ap.dakaniktochniwegsmijten.ui.bag.CreateBagScreen
 import edu.ap.dakaniktochniwegsmijten.ui.bag.MerchantBagsScreen
 import edu.ap.dakaniktochniwegsmijten.ui.bag.MerchantBagsViewModel
+import androidx.compose.runtime.remember
+import edu.ap.dakaniktochniwegsmijten.ui.map.MapViewModel
 
 private const val SESSION_ROUTE = "session"
 private const val LOGIN_ROUTE = "login"
@@ -183,9 +185,16 @@ fun AppNavigation(
                 }
             }
 
-            composable(CustomerDestination.Map.route) {
+            composable(CustomerDestination.Map.route) { mapEntry ->
                 if (isCustomerReady) {
-                    MapScreen()
+                    val discoverEntry = remember(mapEntry) {
+                        navController.getBackStackEntry(CustomerDestination.Discover.route)
+                    }
+                    val customerMapViewModel: MapViewModel = viewModel(
+                        viewModelStoreOwner = discoverEntry
+                    )
+
+                    MapScreen(mapViewModel = customerMapViewModel)
                 }
             }
 
