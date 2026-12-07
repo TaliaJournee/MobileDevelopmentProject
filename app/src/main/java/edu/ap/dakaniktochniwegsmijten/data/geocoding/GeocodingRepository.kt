@@ -24,8 +24,7 @@ class GeocodingRepository(
             }
 
             val response = try {
-                api.reverseStoreLocation(latitude, longitude)
-            } finally {
+                api.reverseLocation(latitude, longitude, zoom = 18)            } finally {
                 nextRequestAtMillis = SystemClock.elapsedRealtime() + 1_000L
             }
 

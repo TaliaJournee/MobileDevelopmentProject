@@ -7,10 +7,11 @@ import retrofit2.http.Query
 
 interface NominatimApi {
     @Headers("User-Agent: DaKanIkTochNiWegsmijten/1.0 (edu.ap.dakaniktochniwegsmijten)")
-    @GET("reverse?format=json&zoom=18&addressdetails=1")
-    suspend fun reverseStoreLocation(
+    @GET("reverse?format=json&addressdetails=1")
+    suspend fun reverseLocation(
         @Query("lat") latitude: Double,
-        @Query("lon") longitude: Double
+        @Query("lon") longitude: Double,
+        @Query("zoom") zoom: Int
     ): NominatimResponse
 }
 
