@@ -25,6 +25,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.fillMaxWidth
 
 @Composable
 fun DiscoverScreen(
@@ -34,6 +36,7 @@ fun DiscoverScreen(
     hasSelectedLocation: Boolean,
     storeFilter: String?,
     onShowAllStores: () -> Unit,
+    onBagSelected: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val municipality = uiState.municipality
@@ -164,7 +167,11 @@ fun DiscoverScreen(
                         items = visibleBags,
                         key = { it.bag.id }
                     ) { nearbyBag ->
-                        Column {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable { onBagSelected(nearbyBag.bag.id) }
+                        ) {
                             BagThumbnail(photoBase64 = nearbyBag.bag.photoBase64)
                             Text(
                                 text = nearbyBag.bag.title,

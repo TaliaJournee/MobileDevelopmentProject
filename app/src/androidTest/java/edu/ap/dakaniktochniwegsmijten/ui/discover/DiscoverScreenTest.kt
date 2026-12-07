@@ -52,7 +52,8 @@ class DiscoverScreenTest {
                 ),
                 hasSelectedLocation = true,
                 storeFilter = null,
-                onShowAllStores = {}
+                onShowAllStores = {},
+                onBagSelected = {}
             )
         }
 
