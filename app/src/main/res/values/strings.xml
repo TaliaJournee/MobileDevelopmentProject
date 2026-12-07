@@ -43,6 +43,7 @@
     <string name="map_location_precise">Precieze locatie toegestaan.</string>
     <string name="map_location_approximate">Geschatte locatie toegestaan.</string>
     <string name="map_location_denied">Geen locatietoegang. Je kunt dit wijzigen bij de appmachtigingen in Instellingen.</string>
+    <string name="map_open_app_settings">Open app-instellingen</string>
     <string name="map_place_pin">Plaats pin in het midden</string>
     <string name="map_use_device_location">Gebruik mijn locatie</string>
     <string name="map_locating">Locatie ophalen…</string>

@@ -41,6 +41,10 @@ import org.osmdroid.views.overlay.Marker
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.draw.clipToBounds
+import android.content.Intent
+import android.net.Uri
+import android.provider.Settings
+import androidx.compose.material3.TextButton
 
 private enum class LocationAccess {
     NONE,
@@ -82,6 +86,7 @@ fun MapScreen(
     val permissionLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestMultiplePermissions()
     ) {
+        hasRequestedLocation = true
         locationAccess = readLocationAccess(context)
     }
     val mapView = remember(context) {
@@ -203,7 +208,6 @@ fun MapScreen(
             )
             Button(
                 onClick = {
-                    hasRequestedLocation = true
                     permissionLauncher.launch(
                         arrayOf(
                             Manifest.permission.ACCESS_FINE_LOCATION,
@@ -235,6 +239,21 @@ fun MapScreen(
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
             )
         }
+
+            if (hasRequestedLocation && locationAccess == LocationAccess.NONE) {
+                TextButton(
+                    onClick = {
+                        val intent = Intent(
+                            Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                            Uri.fromParts("package", context.packageName, null)
+                        )
+                        context.startActivity(intent)
+                    },
+                    modifier = Modifier.padding(horizontal = 16.dp)
+                ) {
+                    Text(stringResource(R.string.map_open_app_settings))
+                }
+            }
 
         if (locationAccess != LocationAccess.NONE) {
             Button(
