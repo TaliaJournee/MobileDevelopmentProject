@@ -43,12 +43,15 @@ import edu.ap.dakaniktochniwegsmijten.ui.map.MapScreen
 import edu.ap.dakaniktochniwegsmijten.ui.auth.RegisterScreen
 import edu.ap.dakaniktochniwegsmijten.ui.store.StoreScreen
 import edu.ap.dakaniktochniwegsmijten.ui.bag.CreateBagScreen
+import edu.ap.dakaniktochniwegsmijten.ui.bag.MerchantBagsScreen
+import edu.ap.dakaniktochniwegsmijten.ui.bag.MerchantBagsViewModel
 
 private const val SESSION_ROUTE = "session"
 private const val LOGIN_ROUTE = "login"
 private const val REGISTER_ROUTE = "register"
 private const val MERCHANT_ROUTE = "merchant"
 private const val CREATE_BAG_ROUTE = "merchant/create-bag"
+private const val MERCHANT_BAGS_ROUTE = "merchant/bags"
 
 private enum class CustomerDestination(
     val route: String,
@@ -204,6 +207,11 @@ fun AppNavigation(
                 if (isMerchantReady && ownerId != null) {
                     StoreScreen(
                         ownerId = ownerId,
+                        onMyBagsClick = {
+                            navController.navigate(MERCHANT_BAGS_ROUTE) {
+                                launchSingleTop = true
+                            }
+                        },
                         onCreateBagClick = {
                             navController.navigate(CREATE_BAG_ROUTE) {
                                 launchSingleTop = true
@@ -221,6 +229,21 @@ fun AppNavigation(
                         ownerId = ownerId,
                         viewModel = viewModel()
                     )
+                }
+            }
+
+            composable(MERCHANT_BAGS_ROUTE) {
+                val ownerId = sessionState.userId
+
+                if (isMerchantReady && ownerId != null) {
+                    val bagsViewModel = viewModel<MerchantBagsViewModel>(
+                        key = "merchant-bags-$ownerId"
+                    ) {
+                        MerchantBagsViewModel(storeId = ownerId)
+                    }
+                    val uiState by bagsViewModel.uiState.collectAsStateWithLifecycle()
+
+                    MerchantBagsScreen(uiState = uiState)
                 }
             }
         }

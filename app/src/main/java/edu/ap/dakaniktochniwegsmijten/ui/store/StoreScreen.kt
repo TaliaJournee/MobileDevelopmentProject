@@ -34,6 +34,7 @@ import org.osmdroid.util.GeoPoint
 fun StoreScreen(
     ownerId: String,
     onCreateBagClick: () -> Unit,
+    onMyBagsClick: () -> Unit,
     modifier: Modifier = Modifier,
     storeViewModel: StoreViewModel = viewModel(key = "store-$ownerId"),
     mapViewModel: MapViewModel = viewModel(key = "store-map-$ownerId")
@@ -220,6 +221,12 @@ fun StoreScreen(
 
         if (uiState.isRegistered) {
             Text(stringResource(R.string.store_registered))
+            Button(
+                onClick = onMyBagsClick,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text(stringResource(R.string.merchant_bags_title))
+            }
             Button(
                 onClick = onCreateBagClick,
                 modifier = Modifier.fillMaxWidth()
