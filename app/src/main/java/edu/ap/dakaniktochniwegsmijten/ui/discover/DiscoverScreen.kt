@@ -30,6 +30,7 @@ import androidx.compose.foundation.rememberScrollState
 fun DiscoverScreen(
     uiState: DiscoverUiState,
     nearbyBagsState: NearbyBagsUiState,
+    storeCategories: Map<String, String>,
     hasSelectedLocation: Boolean,
     storeFilter: String?,
     onShowAllStores: () -> Unit,
@@ -38,12 +39,18 @@ fun DiscoverScreen(
     val municipality = uiState.municipality
     var maxDistanceKm by rememberSaveable { mutableStateOf<Int?>(null) }
     val maxDistanceMeters = maxDistanceKm?.times(1_000.0)
+    var selectedCategory by rememberSaveable { mutableStateOf<String?>(null) }
+    val categoryOptions = (storeCategories.values + listOfNotNull(selectedCategory))
+        .distinct()
+        .sorted()
 
     val visibleBags = nearbyBagsState.bags.filter { nearbyBag ->
         val matchesStore = storeFilter == null || nearbyBag.bag.storeId == storeFilter
         val matchesDistance = maxDistanceMeters == null ||
                 nearbyBag.distanceMeters <= maxDistanceMeters
-        matchesStore && matchesDistance
+        val matchesCategory = selectedCategory == null ||
+                storeCategories[nearbyBag.bag.storeId] == selectedCategory
+        matchesStore && matchesDistance && matchesCategory
     }
     val timeFormat = DateFormat.getTimeFormat(LocalContext.current)
 
@@ -100,6 +107,32 @@ fun DiscoverScreen(
                             )
                         }
                     )
+                }
+            }
+            if (categoryOptions.isNotEmpty()) {
+                Text(
+                    text = stringResource(R.string.store_category_label),
+                    modifier = Modifier.padding(top = 8.dp),
+                    style = MaterialTheme.typography.labelLarge
+                )
+
+                Row(
+                    modifier = Modifier.horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    FilterChip(
+                        selected = selectedCategory == null,
+                        onClick = { selectedCategory = null },
+                        label = { Text(stringResource(R.string.discover_all_categories)) }
+                    )
+
+                    categoryOptions.forEach { category ->
+                        FilterChip(
+                            selected = selectedCategory == category,
+                            onClick = { selectedCategory = category },
+                            label = { Text(category) }
+                        )
+                    }
                 }
             }
             if (storeFilter != null) {

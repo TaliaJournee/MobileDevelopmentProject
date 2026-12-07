@@ -211,6 +211,7 @@ fun AppNavigation(
                     DiscoverScreen(
                         uiState = discoverState,
                         nearbyBagsState = nearbyBagsState,
+                        storeCategories = discoverViewModel.storeCategories.collectAsStateWithLifecycle().value,
                         storeFilter = storeFilter,
                         onShowAllStores = {
                             discoverEntry.savedStateHandle.set<String?>(DISCOVER_STORE_FILTER, null)
@@ -234,6 +235,7 @@ fun AppNavigation(
                     )
                     val mapState by customerMapViewModel.uiState.collectAsStateWithLifecycle()
                     val nearbyBagsState by discoverViewModel.nearbyBagsUiState.collectAsStateWithLifecycle()
+                    val storeCategories by discoverViewModel.storeCategories.collectAsStateWithLifecycle()
 
                     LaunchedEffect(mapState.selectedLatitude, mapState.selectedLongitude) {
                         discoverViewModel.onLocationSelected(

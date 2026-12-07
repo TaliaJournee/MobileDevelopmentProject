@@ -118,4 +118,5 @@
     <string name="discover_max_distance">Maximale afstand</string>
     <string name="discover_distance_unlimited">Onbeperkt</string>
     <string name="discover_distance_km">%1$d km</string>
+    <string name="discover_all_categories">Alle categorieën</string>
 </resources>
