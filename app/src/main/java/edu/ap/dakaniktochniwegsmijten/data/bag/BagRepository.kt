@@ -5,10 +5,12 @@ import kotlinx.coroutines.tasks.await
 import com.google.firebase.firestore.snapshots
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.combine
 
 data class MerchantBagSummary(
     val id: String,
-    val title: String
+    val title: String,
+    val reservationCount: Int = 0
 )
 
 class BagRepository(
@@ -57,5 +59,16 @@ class BagRepository(
                     }
                     .eachCount()
             }
+    }
+
+    fun observeMerchantBags(storeId: String): Flow<List<MerchantBagSummary>> {
+        return combine(
+            observeStoreBags(storeId),
+            observeReservationCounts(storeId)
+        ) { bags, counts ->
+            bags.map { bag ->
+                bag.copy(reservationCount = counts[bag.id] ?: 0)
+            }
+        }
     }
 }
