@@ -3,6 +3,9 @@ package edu.ap.dakaniktochniwegsmijten.ui.discover
 import com.google.firebase.Timestamp
 import edu.ap.dakaniktochniwegsmijten.data.bag.CustomerBagSummary
 import org.osmdroid.util.GeoPoint
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flow
 
 data class NearbyBag(
     val bag: CustomerBagSummary,
@@ -28,4 +31,20 @@ fun findNearbyBags(
             )
         }
         .sortedWith(compareBy<NearbyBag> { it.distanceMeters }.thenBy { it.bag.id })
+}
+
+fun observeNearbyBagsUntilExpiry(
+    bags: List<CustomerBagSummary>,
+    customerLocation: GeoPoint
+): Flow<List<NearbyBag>> = flow {
+    while (true) {
+        val nearbyBags = findNearbyBags(bags, customerLocation, Timestamp.now())
+        emit(nearbyBags)
+
+        val nextPickupEnd = nearbyBags.minOfOrNull { it.bag.pickupEnd }
+            ?: break
+
+        val remainingMillis = nextPickupEnd.toDate().time - System.currentTimeMillis()
+        delay(remainingMillis.coerceAtLeast(1L))
+    }
 }
