@@ -11,8 +11,19 @@ import retrofit2.converter.gson.GsonConverterFactory
 class GeocodingRepository(
     private val addressDao: CachedAddressDao
 ) {
-    suspend fun findStoreAddress(latitude: Double, longitude: Double): StoreAddress? {
-        val zoom = 18
+    suspend fun findStoreAddress(latitude: Double, longitude: Double): StoreAddress? =
+        findAddress(latitude, longitude, zoom = 18)
+
+    suspend fun findMunicipality(latitude: Double, longitude: Double): String? =
+        findAddress(latitude, longitude, zoom = 10)
+            ?.city
+            ?.takeIf { it.isNotBlank() }
+
+    private suspend fun findAddress(
+        latitude: Double,
+        longitude: Double,
+        zoom: Int
+    ): StoreAddress? {
         val key = CachedAddress.keyForLocation(latitude, longitude, zoom)
         addressDao.findByKey(key)?.let { return it.address }
 
