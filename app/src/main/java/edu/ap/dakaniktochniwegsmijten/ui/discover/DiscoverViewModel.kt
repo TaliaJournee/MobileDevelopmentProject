@@ -21,6 +21,9 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
 import org.osmdroid.util.GeoPoint
+import edu.ap.dakaniktochniwegsmijten.data.store.StoreRepository
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.mapLatest
 
 data class DiscoverUiState(
     val municipality: String? = null,
@@ -44,6 +47,7 @@ class DiscoverViewModel(application: Application) : AndroidViewModel(application
     private val _uiState = MutableStateFlow(DiscoverUiState())
     val uiState: StateFlow<DiscoverUiState> = _uiState.asStateFlow()
     private val bagRepository = BagRepository()
+    private val storeRepository = StoreRepository()
     private val selectedPin = MutableStateFlow<Pair<Double, Double>?>(null)
 
     @OptIn(ExperimentalCoroutinesApi::class)
@@ -67,6 +71,27 @@ class DiscoverViewModel(application: Application) : AndroidViewModel(application
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(replayExpirationMillis = 0),
             initialValue = NearbyBagsUiState()
+        )
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    val storeCategories: StateFlow<Map<String, String>> = nearbyBagsUiState
+        .map { state -> state.bags.map { it.bag.storeId }.toSet() }
+        .distinctUntilChanged()
+        .mapLatest { storeIds ->
+            buildMap<String, String> {
+                for (storeId in storeIds) {
+                    val store = storeRepository.getStore(storeId)
+                    if (store != null) {
+                        put(storeId, store.category)
+                    }
+                }
+            }
+        }
+        .catch { emit(emptyMap()) }
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(replayExpirationMillis = 0),
+            initialValue = emptyMap()
         )
 
     fun onLocationSelected(latitude: Double?, longitude: Double?) {
