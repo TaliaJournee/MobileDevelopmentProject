@@ -246,6 +246,7 @@ fun AppNavigation(
                         viewModelStoreOwner = discoverEntry
                     )
                     val state by discoverViewModel.nearbyBagsUiState.collectAsStateWithLifecycle()
+                    val stores by discoverViewModel.storesById.collectAsStateWithLifecycle()
                     val bagId = detailsEntry.arguments?.getString("bagId")
                     val bag = state.bags.firstOrNull { it.bag.id == bagId }?.bag
 
@@ -272,6 +273,18 @@ fun AppNavigation(
 
                                 Text(bag.title, style = MaterialTheme.typography.titleLarge)
                                 Text(bag.storeName, style = MaterialTheme.typography.titleMedium)
+
+                                stores[bag.storeId]?.address?.let { address ->
+                                    val locality = listOf(address.postalCode, address.city)
+                                        .filter { it.isNotBlank() }
+                                        .joinToString(" ")
+                                    val addressText = listOf(address.streetAndNumber, locality)
+                                        .filter { it.isNotBlank() }
+                                        .joinToString("\n")
+                                    if (addressText.isNotEmpty()) {
+                                        Text(addressText)
+                                    }
+                                }
 
                                 if (bag.description.isNotBlank()) {
                                     Text(bag.description)

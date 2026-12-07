@@ -24,6 +24,7 @@ import org.osmdroid.util.GeoPoint
 import edu.ap.dakaniktochniwegsmijten.data.store.StoreRepository
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.mapLatest
+import edu.ap.dakaniktochniwegsmijten.data.store.MerchantStore
 
 data class DiscoverUiState(
     val municipality: String? = null,
@@ -74,20 +75,28 @@ class DiscoverViewModel(application: Application) : AndroidViewModel(application
         )
 
     @OptIn(ExperimentalCoroutinesApi::class)
-    val storeCategories: StateFlow<Map<String, String>> = nearbyBagsUiState
+    val storesById: StateFlow<Map<String, MerchantStore>> = nearbyBagsUiState
         .map { state -> state.bags.map { it.bag.storeId }.toSet() }
         .distinctUntilChanged()
         .mapLatest { storeIds ->
-            buildMap<String, String> {
+            buildMap<String, MerchantStore> {
                 for (storeId in storeIds) {
                     val store = storeRepository.getStore(storeId)
                     if (store != null) {
-                        put(storeId, store.category)
+                        put(storeId, store)
                     }
                 }
             }
         }
         .catch { emit(emptyMap()) }
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(replayExpirationMillis = 0),
+            initialValue = emptyMap()
+        )
+
+    val storeCategories: StateFlow<Map<String, String>> = storesById
+        .map { stores -> stores.mapValues { it.value.category } }
         .stateIn(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(replayExpirationMillis = 0),
