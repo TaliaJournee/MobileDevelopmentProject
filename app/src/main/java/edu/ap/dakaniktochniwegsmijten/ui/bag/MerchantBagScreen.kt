@@ -17,10 +17,12 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import edu.ap.dakaniktochniwegsmijten.R
+import androidx.compose.material3.Button
 
 @Composable
 fun MerchantBagsScreen(
     uiState: MerchantBagsUiState,
+    onCreateBagClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Column(
@@ -33,6 +35,13 @@ fun MerchantBagsScreen(
             text = stringResource(R.string.merchant_bags_title),
             style = MaterialTheme.typography.headlineMedium
         )
+
+        Button(
+            onClick = onCreateBagClick,
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text(stringResource(R.string.create_bag_heading))
+        }
 
         when (uiState) {
             MerchantBagsUiState.Loading -> CircularProgressIndicator()

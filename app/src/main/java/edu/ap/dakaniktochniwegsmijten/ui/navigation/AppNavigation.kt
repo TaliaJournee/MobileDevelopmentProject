@@ -243,7 +243,14 @@ fun AppNavigation(
                     }
                     val uiState by bagsViewModel.uiState.collectAsStateWithLifecycle()
 
-                    MerchantBagsScreen(uiState = uiState)
+                    MerchantBagsScreen(
+                        uiState = uiState,
+                        onCreateBagClick = {
+                            navController.navigate(CREATE_BAG_ROUTE) {
+                                launchSingleTop = true
+                            }
+                        }
+                    )
                 }
             }
         }
