@@ -57,6 +57,7 @@ private const val REGISTER_ROUTE = "register"
 private const val MERCHANT_ROUTE = "merchant"
 private const val CREATE_BAG_ROUTE = "merchant/create-bag"
 private const val MERCHANT_BAGS_ROUTE = "merchant/bags"
+private const val DISCOVER_STORE_FILTER = "discover_store_filter"
 
 private enum class CustomerDestination(
     val route: String,
@@ -203,9 +204,17 @@ fun AppNavigation(
 
                     val nearbyBagsState by discoverViewModel.nearbyBagsUiState.collectAsStateWithLifecycle()
 
+                    val storeFilter by discoverEntry.savedStateHandle
+                        .getStateFlow<String?>(DISCOVER_STORE_FILTER, null)
+                        .collectAsStateWithLifecycle()
+
                     DiscoverScreen(
                         uiState = discoverState,
                         nearbyBagsState = nearbyBagsState,
+                        storeFilter = storeFilter,
+                        onShowAllStores = {
+                            discoverEntry.savedStateHandle.set<String?>(DISCOVER_STORE_FILTER, null)
+                        },
                         hasSelectedLocation = mapState.selectedLatitude != null &&
                                 mapState.selectedLongitude != null
                     )                }
@@ -239,7 +248,11 @@ fun AppNavigation(
 
                     MapScreen(
                         mapViewModel = customerMapViewModel,
-                        storeMarkers = storeMarkers
+                        storeMarkers = storeMarkers,
+                        onViewStore = { storeId ->
+                            discoverEntry.savedStateHandle[DISCOVER_STORE_FILTER] = storeId
+                            navController.popBackStack(CustomerDestination.Discover.route, false)
+                        }
                     )
                 }
             }

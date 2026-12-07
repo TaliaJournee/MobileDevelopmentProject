@@ -46,6 +46,7 @@ import android.net.Uri
 import android.provider.Settings
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.foundation.layout.Row
 
 private enum class LocationAccess {
     NONE,
@@ -75,7 +76,8 @@ fun MapScreen(
     modifier: Modifier = Modifier,
     mapViewModel: MapViewModel = viewModel(),
     fixedPin: GeoPoint? = null,
-    storeMarkers: List<StoreMapMarker> = emptyList()
+    storeMarkers: List<StoreMapMarker> = emptyList(),
+    onViewStore: ((String) -> Unit)? = null
 ) {
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
@@ -338,11 +340,21 @@ fun MapScreen(
         }
 
         selectedStore?.let { store ->
-            Text(
-                text = stringResource(R.string.map_selected_store, store.storeName),
-                style = MaterialTheme.typography.titleMedium,
-                modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
-            )
+            Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                Text(
+                    text = stringResource(R.string.map_selected_store, store.storeName),
+                    style = MaterialTheme.typography.titleMedium,
+                    modifier = Modifier
+                        .weight(1f)
+                        .padding(horizontal = 16.dp, vertical = 8.dp)
+                )
+
+                if (onViewStore != null) {
+                    TextButton(onClick = { onViewStore(store.storeId) }) {
+                        Text(stringResource(R.string.map_view_store_bags))
+                    }
+                }
+            }
         }
 
         AndroidView(

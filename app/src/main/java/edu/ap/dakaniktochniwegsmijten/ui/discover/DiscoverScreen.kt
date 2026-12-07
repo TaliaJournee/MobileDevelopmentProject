@@ -16,15 +16,23 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.ui.text.style.TextDecoration
 import android.text.format.DateFormat
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.material3.TextButton
 
 @Composable
 fun DiscoverScreen(
     uiState: DiscoverUiState,
     nearbyBagsState: NearbyBagsUiState,
     hasSelectedLocation: Boolean,
+    storeFilter: String?,
+    onShowAllStores: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val municipality = uiState.municipality
+    val visibleBags = if (storeFilter == null) {
+        nearbyBagsState.bags
+    } else {
+        nearbyBagsState.bags.filter { it.bag.storeId == storeFilter }
+    }
     val timeFormat = DateFormat.getTimeFormat(LocalContext.current)
 
     Column(
@@ -56,10 +64,15 @@ fun DiscoverScreen(
         }
 
         if (hasSelectedLocation) {
+            if (storeFilter != null) {
+                TextButton(onClick = onShowAllStores) {
+                    Text(stringResource(R.string.discover_show_all_stores))
+                }
+            }
             val statusRes = when {
                 nearbyBagsState.isLoading -> R.string.discover_bags_loading
                 nearbyBagsState.loadFailed -> R.string.discover_bags_load_failed
-                nearbyBagsState.bags.isEmpty() -> R.string.discover_bags_empty
+                visibleBags.isEmpty() -> R.string.discover_bags_empty
                 else -> null
             }
 
@@ -77,7 +90,7 @@ fun DiscoverScreen(
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     items(
-                        items = nearbyBagsState.bags,
+                        items = visibleBags,
                         key = { it.bag.id }
                     ) { nearbyBag ->
                         Column {
