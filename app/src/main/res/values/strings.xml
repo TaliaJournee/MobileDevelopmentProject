@@ -99,4 +99,8 @@
         <item quantity="one">%1$d reservatie</item>
         <item quantity="other">%1$d reservaties</item>
     </plurals>
+    <string name="discover_nearby_municipality">Pakketten in de buurt van %1$s</string>
+    <string name="discover_choose_location">Kies je locatie op de kaart om pakketten in de buurt te ontdekken.</string>
+    <string name="discover_loading_municipality">Gemeente ophalen…</string>
+    <string name="discover_municipality_unavailable">Geen gemeente gevonden voor deze locatie.</string>
 </resources>

@@ -47,6 +47,8 @@ import edu.ap.dakaniktochniwegsmijten.ui.bag.MerchantBagsScreen
 import edu.ap.dakaniktochniwegsmijten.ui.bag.MerchantBagsViewModel
 import androidx.compose.runtime.remember
 import edu.ap.dakaniktochniwegsmijten.ui.map.MapViewModel
+import edu.ap.dakaniktochniwegsmijten.ui.discover.DiscoverScreen
+import edu.ap.dakaniktochniwegsmijten.ui.discover.DiscoverViewModel
 
 private const val SESSION_ROUTE = "session"
 private const val LOGIN_ROUTE = "login"
@@ -179,9 +181,26 @@ fun AppNavigation(
                 }
             }
 
-            composable(CustomerDestination.Discover.route) {
+            composable(CustomerDestination.Discover.route) { discoverEntry ->
                 if (isCustomerReady) {
-                    PlaceholderScreen(R.string.nav_discover)
+                    val customerMapViewModel: MapViewModel = viewModel(
+                        viewModelStoreOwner = discoverEntry
+                    )
+                    val discoverViewModel: DiscoverViewModel = viewModel(
+                        viewModelStoreOwner = discoverEntry
+                    )
+
+                    val mapState by customerMapViewModel.uiState.collectAsStateWithLifecycle()
+                    val discoverState by discoverViewModel.uiState.collectAsStateWithLifecycle()
+
+                    LaunchedEffect(mapState.selectedLatitude, mapState.selectedLongitude) {
+                        discoverViewModel.onLocationSelected(
+                            latitude = mapState.selectedLatitude,
+                            longitude = mapState.selectedLongitude
+                        )
+                    }
+
+                    DiscoverScreen(uiState = discoverState)
                 }
             }
 
