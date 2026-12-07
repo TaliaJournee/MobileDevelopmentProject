@@ -73,7 +73,8 @@ private fun readLocationAccess(context: Context): LocationAccess {
 fun MapScreen(
     modifier: Modifier = Modifier,
     mapViewModel: MapViewModel = viewModel(),
-    fixedPin: GeoPoint? = null
+    fixedPin: GeoPoint? = null,
+    storeMarkers: List<StoreMapMarker> = emptyList()
 ) {
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
@@ -160,6 +161,25 @@ fun MapScreen(
     DisposableEffect(mapView) {
         onDispose {
             mapView.onDetach()
+        }
+    }
+
+    DisposableEffect(mapView, storeMarkers) {
+        val overlays = storeMarkers.map { store ->
+            Marker(mapView).apply {
+                id = store.storeId
+                title = store.storeName
+                position = GeoPoint(store.latitude, store.longitude)
+                setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_BOTTOM)
+            }
+        }
+
+        mapView.overlays.addAll(overlays)
+        mapView.invalidate()
+
+        onDispose {
+            mapView.overlays.removeAll(overlays)
+            mapView.invalidate()
         }
     }
 
