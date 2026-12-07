@@ -13,6 +13,7 @@ import edu.ap.dakaniktochniwegsmijten.R
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.ui.text.style.TextDecoration
 
 @Composable
 fun DiscoverScreen(
@@ -84,6 +85,18 @@ fun DiscoverScreen(
                             Text(
                                 text = nearbyBag.bag.storeName,
                                 style = MaterialTheme.typography.bodyMedium
+                            )
+                            Text(
+                                text = stringResource(R.string.discover_bag_price, nearbyBag.bag.price),
+                                style = MaterialTheme.typography.titleMedium
+                            )
+                            Text(
+                                text = stringResource(
+                                    R.string.discover_bag_original_value,
+                                    nearbyBag.bag.originalValue
+                                ),
+                                style = MaterialTheme.typography.bodySmall,
+                                textDecoration = TextDecoration.LineThrough
                             )
                             Text(
                                 text = stringResource(

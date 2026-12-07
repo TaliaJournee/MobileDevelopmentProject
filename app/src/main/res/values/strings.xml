@@ -108,4 +108,6 @@
     <string name="discover_bags_empty">Er zijn momenteel geen beschikbare pakketten.</string>
     <string name="discover_bag_distance">Afstand: %1$.2f km</string>
     <string name="discover_bag_quantity_left">Nog beschikbaar: %1$d</string>
+    <string name="discover_bag_price">Prijs: € %1$.2f</string>
+    <string name="discover_bag_original_value">Oorspronkelijke waarde: € %1$.2f</string>
 </resources>
