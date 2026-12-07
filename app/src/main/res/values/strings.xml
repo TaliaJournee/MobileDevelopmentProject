@@ -90,4 +90,11 @@
     <string name="create_bag_photo_preview">Voorbeeld van de gekozen pakketfoto</string>
     <string name="create_bag_take_photo">Neem een foto</string>
     <string name="create_bag_camera_failed">De camera kon de foto niet maken. Probeer opnieuw of kies een foto uit de galerij.</string>
+    <string name="merchant_bags_title">Mijn pakketten</string>
+    <string name="merchant_bags_empty">Je hebt nog geen pakketten gepubliceerd.</string>
+    <string name="merchant_bags_load_error">Je pakketten konden niet worden geladen.</string>
+    <plurals name="merchant_bags_reservation_count">
+        <item quantity="one">%1$d reservatie</item>
+        <item quantity="other">%1$d reservaties</item>
+    </plurals>
 </resources>
