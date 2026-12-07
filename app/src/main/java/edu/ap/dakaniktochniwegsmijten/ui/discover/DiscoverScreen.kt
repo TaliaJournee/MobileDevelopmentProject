@@ -85,6 +85,13 @@ fun DiscoverScreen(
                                 text = nearbyBag.bag.storeName,
                                 style = MaterialTheme.typography.bodyMedium
                             )
+                            Text(
+                                text = stringResource(
+                                    R.string.discover_bag_distance,
+                                    nearbyBag.distanceMeters / 1_000.0
+                                ),
+                                style = MaterialTheme.typography.bodyMedium
+                            )
                         }
                     }
                 }
