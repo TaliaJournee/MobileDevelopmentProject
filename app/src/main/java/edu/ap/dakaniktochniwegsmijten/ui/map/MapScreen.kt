@@ -197,6 +197,10 @@ fun MapScreen(
     Column(modifier = modifier.fillMaxSize()) {
         if (fixedPin == null) {
         if (locationAccess == LocationAccess.NONE) {
+            Text(
+                text = stringResource(R.string.map_location_explanation),
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
+            )
             Button(
                 onClick = {
                     hasRequestedLocation = true
