@@ -103,4 +103,7 @@
     <string name="discover_choose_location">Kies je locatie op de kaart om pakketten in de buurt te ontdekken.</string>
     <string name="discover_loading_municipality">Gemeente ophalen…</string>
     <string name="discover_municipality_unavailable">Geen gemeente gevonden voor deze locatie.</string>
+    <string name="discover_bags_loading">Pakketten ophalen…</string>
+    <string name="discover_bags_load_failed">De pakketten konden niet worden opgehaald.</string>
+    <string name="discover_bags_empty">Er zijn momenteel geen beschikbare pakketten.</string>
 </resources>

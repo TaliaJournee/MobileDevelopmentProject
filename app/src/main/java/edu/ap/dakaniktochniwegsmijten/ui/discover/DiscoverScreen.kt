@@ -10,10 +10,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import edu.ap.dakaniktochniwegsmijten.R
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 
 @Composable
 fun DiscoverScreen(
     uiState: DiscoverUiState,
+    nearbyBagsState: NearbyBagsUiState,
+    hasSelectedLocation: Boolean,
     modifier: Modifier = Modifier
 ) {
     val municipality = uiState.municipality
@@ -44,6 +49,46 @@ fun DiscoverScreen(
                 modifier = Modifier.padding(top = 8.dp),
                 style = MaterialTheme.typography.bodyMedium
             )
+        }
+
+        if (hasSelectedLocation) {
+            val statusRes = when {
+                nearbyBagsState.isLoading -> R.string.discover_bags_loading
+                nearbyBagsState.loadFailed -> R.string.discover_bags_load_failed
+                nearbyBagsState.bags.isEmpty() -> R.string.discover_bags_empty
+                else -> null
+            }
+
+            if (statusRes != null) {
+                Text(
+                    text = stringResource(statusRes),
+                    modifier = Modifier.padding(top = 16.dp),
+                    style = MaterialTheme.typography.bodyMedium
+                )
+            } else {
+                LazyColumn(
+                    modifier = Modifier
+                        .weight(1f)
+                        .padding(top = 16.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    items(
+                        items = nearbyBagsState.bags,
+                        key = { it.bag.id }
+                    ) { nearbyBag ->
+                        Column {
+                            Text(
+                                text = nearbyBag.bag.title,
+                                style = MaterialTheme.typography.titleMedium
+                            )
+                            Text(
+                                text = nearbyBag.bag.storeName,
+                                style = MaterialTheme.typography.bodyMedium
+                            )
+                        }
+                    }
+                }
+            }
         }
     }
 }

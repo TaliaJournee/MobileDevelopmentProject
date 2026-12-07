@@ -200,8 +200,14 @@ fun AppNavigation(
                         )
                     }
 
-                    DiscoverScreen(uiState = discoverState)
-                }
+                    val nearbyBagsState by discoverViewModel.nearbyBagsUiState.collectAsStateWithLifecycle()
+
+                    DiscoverScreen(
+                        uiState = discoverState,
+                        nearbyBagsState = nearbyBagsState,
+                        hasSelectedLocation = mapState.selectedLatitude != null &&
+                                mapState.selectedLongitude != null
+                    )                }
             }
 
             composable(CustomerDestination.Map.route) { mapEntry ->
