@@ -86,4 +86,27 @@ class BagRepository(
             }
         }
     }
+
+    fun observeActiveBagsWithStock(): Flow<List<CustomerBagSummary>> {
+        return firestore.collection("bags")
+            .whereEqualTo("active", true)
+            .whereGreaterThan("quantityLeft", 0)
+            .snapshots()
+            .map { snapshot ->
+                snapshot.documents.map { document ->
+                    CustomerBagSummary(
+                        id = document.id,
+                        storeName = checkNotNull(document.getString("storeName")),
+                        title = checkNotNull(document.getString("title")),
+                        price = checkNotNull(document.getDouble("price")),
+                        originalValue = checkNotNull(document.getDouble("originalValue")),
+                        quantityLeft = checkNotNull(document.getLong("quantityLeft")).toInt(),
+                        pickupStart = checkNotNull(document.getTimestamp("pickupStart")),
+                        pickupEnd = checkNotNull(document.getTimestamp("pickupEnd")),
+                        location = checkNotNull(document.getGeoPoint("location")),
+                        photoBase64 = document.getString("photoBase64").orEmpty()
+                    )
+                }
+            }
+    }
 }
