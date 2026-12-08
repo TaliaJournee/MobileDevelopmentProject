@@ -65,6 +65,8 @@ import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.material3.Button
 import edu.ap.dakaniktochniwegsmijten.ui.discover.ReservationUiState
+import edu.ap.dakaniktochniwegsmijten.ui.orders.OrdersScreen
+import edu.ap.dakaniktochniwegsmijten.ui.orders.OrdersViewModel
 
 private const val SESSION_ROUTE = "session"
 private const val LOGIN_ROUTE = "login"
@@ -438,7 +440,9 @@ fun AppNavigation(
 
             composable(CustomerDestination.Orders.route) {
                 if (isCustomerReady) {
-                    PlaceholderScreen(R.string.nav_orders)
+                    val ordersViewModel: OrdersViewModel = viewModel()
+                    val ordersState by ordersViewModel.uiState.collectAsStateWithLifecycle()
+                    OrdersScreen(uiState = ordersState)
                 }
             }
 
