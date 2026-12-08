@@ -14,6 +14,8 @@ import {
   serverTimestamp,
   setDoc,
   updateDoc,
+  collection,
+  getDocs,
 } from "firebase/firestore";
 
 test("A customer can reserve stock but cannot lower stock separately", async () => {
@@ -71,6 +73,99 @@ test("A customer can reserve stock but cannot lower stock separately", async () 
     await environment.withSecurityRulesDisabled(async (context) => {
       const reservation = await getDoc(doc(context.firestore(), reservationRef.path));
       assert.equal(reservation.get("quantity"), 2);
+    });
+  } finally {
+    await environment.cleanup();
+  }
+});
+
+test("Only one of two customers can reserve the last bag", async () => {
+  const environment = await initializeTestEnvironment({
+    projectId: "demo-k8-rules",
+    firestore: {
+      rules: await readFile(new URL("./firestore.rules", import.meta.url), "utf8"),
+    },
+  });
+
+  const bagId = "last-bag";
+  const customers = ["last-bag-customer-a", "last-bag-customer-b"];
+
+  try {
+    await environment.withSecurityRulesDisabled(async (context) => {
+      const db = context.firestore();
+      for (const customerId of customers) {
+        await setDoc(doc(db, "users", customerId), { role: "customer" });
+      }
+      await setDoc(doc(db, "bags", bagId), {
+        storeId: "last-bag-store",
+        active: true,
+        quantityLeft: 1,
+        pickupEnd: Timestamp.fromMillis(Date.now() + 3_600_000),
+      });
+    });
+
+    function reserveLastBag(customerId) {
+      const db = environment.authenticatedContext(customerId).firestore();
+      const bagRef = doc(db, "bags", bagId);
+      const reservationRef = doc(collection(db, "reservations"));
+
+      return runTransaction(db, async (transaction) => {
+        const bag = await transaction.get(bagRef);
+        const quantityLeft = bag.get("quantityLeft");
+
+        if (quantityLeft < 1) {
+          throw new Error("Insufficient stock.");
+        }
+
+        transaction.set(reservationRef, {
+          bagId,
+          storeId: bag.get("storeId"),
+          customerId,
+          quantity: 1,
+          pickupCode: "ABC234",
+          status: "reserved",
+          createdAt: serverTimestamp(),
+        });
+        transaction.update(bagRef, {
+          quantityLeft: quantityLeft - 1,
+          lastReservationId: reservationRef.id,
+        });
+
+        return { customerId, reservationId: reservationRef.id };
+      });
+    }
+
+    const results = await Promise.allSettled(customers.map(reserveLastBag));
+    const successes = results.filter((result) => result.status === "fulfilled");
+    const failures = results.filter((result) => result.status === "rejected");
+
+    assert.equal(successes.length, 1, "Exactly one customer should succeed.");
+    assert.equal(failures.length, 1, "Exactly one customer should be refused.");
+    const failure = failures[0].reason;
+    assert.ok(
+      failure.message === "Insufficient stock." || failure.code === "permission-denied",
+      `Unexpected reservation failure: ${failure.code ?? failure.message}`
+    );
+
+    const losingCustomer = customers[results.findIndex((result) => result.status === "rejected")];
+    await assert.rejects(
+      () => reserveLastBag(losingCustomer),
+      { message: "Insufficient stock." }
+    );
+
+    const winner = successes[0].value;
+    await environment.withSecurityRulesDisabled(async (context) => {
+      const db = context.firestore();
+      const bag = await getDoc(doc(db, "bags", bagId));
+      const reservations = await getDocs(collection(db, "reservations"));
+      const matching = reservations.docs.filter((entry) => entry.get("bagId") === bagId);
+
+      assert.equal(bag.get("quantityLeft"), 0);
+      assert.equal(matching.length, 1);
+      assert.equal(matching[0].id, winner.reservationId);
+      assert.equal(matching[0].get("customerId"), winner.customerId);
+      assert.equal(matching[0].get("quantity"), 1);
+      assert.equal(bag.get("lastReservationId"), winner.reservationId);
     });
   } finally {
     await environment.cleanup();
