@@ -105,6 +105,10 @@ service cloud.firestore {
           );
       }
 
+      allow get: if request.auth != null
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'customer'
+        && resource.data.active == true;
+
       allow list: if request.auth != null
         && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'customer'
         && resource.data.active == true
