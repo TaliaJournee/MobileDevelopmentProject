@@ -4,6 +4,7 @@ import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.snapshots
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.tasks.await
 
 data class CustomerReservation(
     val id: String,
@@ -33,5 +34,29 @@ class ReservationRepository(
                     )
                 }
             }
+    }
+
+    suspend fun loadReservationDetails(
+        reservation: CustomerReservation
+    ): CachedReservation {
+        val bag = firestore.collection("bags")
+            .document(reservation.bagId)
+            .get()
+            .await()
+
+        check(bag.exists()) { "Bag ${reservation.bagId} was not found." }
+
+        return CachedReservation(
+            id = reservation.id,
+            customerId = reservation.customerId,
+            bagTitle = checkNotNull(bag.getString("title")),
+            storeName = checkNotNull(bag.getString("storeName")),
+            pickupCode = reservation.pickupCode,
+            pickupStartMillis = checkNotNull(bag.getTimestamp("pickupStart"))
+                .toDate().time,
+            pickupEndMillis = checkNotNull(bag.getTimestamp("pickupEnd"))
+                .toDate().time,
+            status = reservation.status
+        )
     }
 }
