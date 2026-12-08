@@ -18,7 +18,7 @@ class UserRepository(
 
         val document = firestore.collection("users")
             .document(uid)
-            .get(Source.SERVER)
+            .get(Source.DEFAULT)
             .await()
 
         if (!document.exists()) {
