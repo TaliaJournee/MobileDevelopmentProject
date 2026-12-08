@@ -121,4 +121,7 @@
     <string name="discover_all_categories">Alle categorieën</string>
     <string name="bag_details_title">Pakketdetails</string>
     <string name="bag_details_unavailable">Dit pakket is niet meer beschikbaar.</string>
+    <string name="bag_details_selected_quantity">Aantal reserveren: %1$d</string>
+    <string name="bag_details_decrease_quantity">Minder</string>
+    <string name="bag_details_increase_quantity">Meer</string>
 </resources>

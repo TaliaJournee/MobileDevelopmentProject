@@ -60,6 +60,9 @@ import edu.ap.dakaniktochniwegsmijten.ui.discover.BagThumbnail
 import androidx.compose.runtime.key
 import org.osmdroid.util.GeoPoint
 import android.net.Uri
+import androidx.compose.foundation.layout.Row
+import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.mutableIntStateOf
 
 private const val SESSION_ROUTE = "session"
 private const val LOGIN_ROUTE = "login"
@@ -299,6 +302,36 @@ fun AppNavigation(
                                     )
                                 )
                                 Text(stringResource(R.string.discover_bag_quantity_left, bag.quantityLeft))
+                                var requestedQuantity by rememberSaveable(bag.id) {
+                                    mutableIntStateOf(1)
+                                }
+                                val selectedQuantity = requestedQuantity.coerceIn(1, bag.quantityLeft)
+
+                                if (requestedQuantity != selectedQuantity) {
+                                    SideEffect { requestedQuantity = selectedQuantity }
+                                }
+
+                                Text(
+                                    text = stringResource(
+                                        R.string.bag_details_selected_quantity,
+                                        selectedQuantity
+                                    ),
+                                    style = MaterialTheme.typography.titleMedium
+                                )
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    TextButton(
+                                        onClick = { requestedQuantity = selectedQuantity - 1 },
+                                        enabled = selectedQuantity > 1
+                                    ) {
+                                        Text(stringResource(R.string.bag_details_decrease_quantity))
+                                    }
+                                    TextButton(
+                                        onClick = { requestedQuantity = selectedQuantity + 1 },
+                                        enabled = selectedQuantity < bag.quantityLeft
+                                    ) {
+                                        Text(stringResource(R.string.bag_details_increase_quantity))
+                                    }
+                                }
                                 key(bag.id, bag.location.latitude, bag.location.longitude) {
                                     MapScreen(
                                         modifier = Modifier.fillMaxWidth().height(180.dp),
