@@ -63,6 +63,8 @@ import android.net.Uri
 import androidx.compose.foundation.layout.Row
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.material3.Button
+import edu.ap.dakaniktochniwegsmijten.ui.discover.ReservationUiState
 
 private const val SESSION_ROUTE = "session"
 private const val LOGIN_ROUTE = "login"
@@ -252,6 +254,23 @@ fun AppNavigation(
                     val stores by discoverViewModel.storesById.collectAsStateWithLifecycle()
                     val bagId = detailsEntry.arguments?.getString("bagId")
                     val bag = state.bags.firstOrNull { it.bag.id == bagId }?.bag
+                    val reservationState by discoverViewModel.reservationUiState.collectAsStateWithLifecycle()
+                    var requestedHere by rememberSaveable(bagId) { mutableStateOf(false) }
+
+                    val isSubmitting = reservationState is ReservationUiState.Submitting
+                    val reservationMessage = if (requestedHere) {
+                        when (val result = reservationState) {
+                            is ReservationUiState.Submitting ->
+                                R.string.bag_details_reserving.takeIf { result.bagId == bagId }
+                            is ReservationUiState.Success ->
+                                R.string.bag_details_reserved.takeIf { result.bagId == bagId }
+                            is ReservationUiState.Failed ->
+                                R.string.bag_details_reservation_failed.takeIf { result.bagId == bagId }
+                            ReservationUiState.Idle -> null
+                        }
+                    } else {
+                        null
+                    }
 
                     Column(
                         modifier = Modifier
@@ -262,10 +281,19 @@ fun AppNavigation(
                             text = stringResource(R.string.bag_details_title),
                             style = MaterialTheme.typography.headlineSmall
                         )
+                        reservationMessage?.let { message ->
+                            Text(stringResource(message))
+                        }
                         when {
                             state.isLoading -> Text(stringResource(R.string.discover_bags_loading))
                             state.loadFailed -> Text(stringResource(R.string.discover_bags_load_failed))
-                            bag == null -> Text(stringResource(R.string.bag_details_unavailable))
+                            bag == null -> {
+                                if (reservationMessage != R.string.bag_details_reserving &&
+                                    reservationMessage != R.string.bag_details_reserved
+                                ) {
+                                    Text(stringResource(R.string.bag_details_unavailable))
+                                }
+                            }
                             else -> {
                                 val timeFormat = DateFormat.getTimeFormat(LocalContext.current)
 
@@ -321,17 +349,30 @@ fun AppNavigation(
                                 Row(verticalAlignment = Alignment.CenterVertically) {
                                     TextButton(
                                         onClick = { requestedQuantity = selectedQuantity - 1 },
-                                        enabled = selectedQuantity > 1
+                                        enabled = selectedQuantity > 1 && !isSubmitting &&
+                                                reservationMessage != R.string.bag_details_reserved
                                     ) {
                                         Text(stringResource(R.string.bag_details_decrease_quantity))
                                     }
                                     TextButton(
                                         onClick = { requestedQuantity = selectedQuantity + 1 },
-                                        enabled = selectedQuantity < bag.quantityLeft
+                                        enabled = selectedQuantity < bag.quantityLeft && !isSubmitting &&
+                                                reservationMessage != R.string.bag_details_reserved
                                     ) {
                                         Text(stringResource(R.string.bag_details_increase_quantity))
                                     }
                                 }
+
+                                Button(
+                                    onClick = {
+                                        requestedHere = true
+                                        discoverViewModel.reserveBag(bag.id, selectedQuantity)
+                                    },
+                                    enabled = !isSubmitting && reservationMessage != R.string.bag_details_reserved
+                                ) {
+                                    Text(stringResource(R.string.bag_details_reserve))
+                                }
+
                                 key(bag.id, bag.location.latitude, bag.location.longitude) {
                                     MapScreen(
                                         modifier = Modifier.fillMaxWidth().height(180.dp),

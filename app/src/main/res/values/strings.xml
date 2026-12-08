@@ -124,4 +124,8 @@
     <string name="bag_details_selected_quantity">Aantal reserveren: %1$d</string>
     <string name="bag_details_decrease_quantity">Minder</string>
     <string name="bag_details_increase_quantity">Meer</string>
+    <string name="bag_details_reserve">Reserveer</string>
+    <string name="bag_details_reserving">Je reservatie wordt verwerkt…</string>
+    <string name="bag_details_reserved">Je reservatie is bevestigd.</string>
+    <string name="bag_details_reservation_failed">Reserveren is niet gelukt. Controleer de beschikbaarheid en je verbinding.</string>
 </resources>
