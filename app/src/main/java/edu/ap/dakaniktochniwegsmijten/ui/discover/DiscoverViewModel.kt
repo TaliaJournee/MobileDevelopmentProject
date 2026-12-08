@@ -43,7 +43,11 @@ data class NearbyBagsUiState(
 sealed interface ReservationUiState {
     data object Idle : ReservationUiState
     data class Submitting(val bagId: String) : ReservationUiState
-    data class Success(val bagId: String, val reservationId: String) : ReservationUiState
+    data class Success(
+        val bagId: String,
+        val reservationId: String,
+        val pickupCode: String
+    ) : ReservationUiState
     data class Failed(val bagId: String) : ReservationUiState
 }
 
@@ -125,8 +129,12 @@ class DiscoverViewModel(application: Application) : AndroidViewModel(application
                 val customerId = checkNotNull(authRepository.observeUserId().first()) {
                     "A signed-in customer is required."
                 }
-                val reservationId = bagRepository.reserveBag(bagId, customerId, quantity)
-                _reservationUiState.value = ReservationUiState.Success(bagId, reservationId)
+                val confirmation = bagRepository.reserveBag(bagId, customerId, quantity)
+                _reservationUiState.value = ReservationUiState.Success(
+                    bagId = bagId,
+                    reservationId = confirmation.reservationId,
+                    pickupCode = confirmation.pickupCode
+                )
             } catch (error: CancellationException) {
                 throw error
             } catch (_: Exception) {

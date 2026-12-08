@@ -32,6 +32,11 @@ data class CustomerBagSummary(
     val description: String = ""
 )
 
+data class ReservationConfirmation(
+    val reservationId: String,
+    val pickupCode: String
+)
+
 class BagRepository(
     private val firestore: FirebaseFirestore = FirebaseFirestore.getInstance()
 ) {
@@ -41,7 +46,11 @@ class BagRepository(
             .await()
     }
 
-    suspend fun reserveBag(bagId: String, customerId: String, quantity: Int): String {
+    suspend fun reserveBag(
+        bagId: String,
+        customerId: String,
+        quantity: Int
+    ): ReservationConfirmation {
         require(bagId.isNotBlank()) { "Bag ID must not be blank." }
         require(customerId.isNotBlank()) { "Customer ID must not be blank." }
         require(quantity > 0) { "Quantity must be positive." }
@@ -54,7 +63,7 @@ class BagRepository(
             repeat(6) { append(alphabet[random.nextInt(alphabet.length)]) }
         }
 
-        firestore.runTransaction { transaction ->
+        return firestore.runTransaction { transaction ->
             val bag = transaction.get(bagRef)
             val quantityLeft = bag.getLong("quantityLeft") ?: 0L
             val pickupEnd = bag.getTimestamp("pickupEnd")
@@ -84,10 +93,11 @@ class BagRepository(
                     "lastReservationId" to reservationRef.id
                 )
             )
-            reservationRef.id
+            ReservationConfirmation(
+                reservationId = reservationRef.id,
+                pickupCode = pickupCode
+            )
         }.await()
-
-        return reservationRef.id
     }
 
     fun observeStoreBags(storeId: String): Flow<List<MerchantBagSummary>> {
