@@ -8,6 +8,8 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.combine
 import com.google.firebase.Timestamp
 import com.google.firebase.firestore.GeoPoint
+import com.google.firebase.firestore.FieldValue
+import java.security.SecureRandom
 
 data class MerchantBagSummary(
     val id: String,
@@ -37,6 +39,55 @@ class BagRepository(
         firestore.collection("bags")
             .add(bag)
             .await()
+    }
+
+    suspend fun reserveBag(bagId: String, customerId: String, quantity: Int): String {
+        require(bagId.isNotBlank()) { "Bag ID must not be blank." }
+        require(customerId.isNotBlank()) { "Customer ID must not be blank." }
+        require(quantity > 0) { "Quantity must be positive." }
+
+        val bagRef = firestore.collection("bags").document(bagId)
+        val reservationRef = firestore.collection("reservations").document()
+        val alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
+        val random = SecureRandom()
+        val pickupCode = buildString {
+            repeat(6) { append(alphabet[random.nextInt(alphabet.length)]) }
+        }
+
+        firestore.runTransaction { transaction ->
+            val bag = transaction.get(bagRef)
+            val quantityLeft = bag.getLong("quantityLeft") ?: 0L
+            val pickupEnd = bag.getTimestamp("pickupEnd")
+
+            check(bag.getBoolean("active") == true && pickupEnd != null && pickupEnd > Timestamp.now()) {
+                "Bag is no longer available."
+            }
+            check(quantityLeft >= quantity) { "Insufficient stock." }
+            val storeId = checkNotNull(bag.getString("storeId")) { "Bag is missing its store ID." }
+
+            transaction.set(
+                reservationRef,
+                mapOf(
+                    "bagId" to bagId,
+                    "storeId" to storeId,
+                    "customerId" to customerId,
+                    "quantity" to quantity,
+                    "pickupCode" to pickupCode,
+                    "status" to "reserved",
+                    "createdAt" to FieldValue.serverTimestamp()
+                )
+            )
+            transaction.update(
+                bagRef,
+                mapOf(
+                    "quantityLeft" to quantityLeft - quantity,
+                    "lastReservationId" to reservationRef.id
+                )
+            )
+            reservationRef.id
+        }.await()
+
+        return reservationRef.id
     }
 
     fun observeStoreBags(storeId: String): Flow<List<MerchantBagSummary>> {
