@@ -178,6 +178,9 @@ service cloud.firestore {
 
       allow create: if isValidReservation(request.resource.data);
 
+      allow list: if isOwner(resource.data.customerId)
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'customer';
+
       allow list: if request.auth != null
         && resource.data.storeId == request.auth.uid
         && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'merchant';
