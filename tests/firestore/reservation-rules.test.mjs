@@ -16,6 +16,8 @@ import {
   updateDoc,
   collection,
   getDocs,
+  query,
+  where,
 } from "firebase/firestore";
 
 test("A customer can reserve stock but cannot lower stock separately", async () => {
@@ -167,6 +169,52 @@ test("Only one of two customers can reserve the last bag", async () => {
       assert.equal(matching[0].get("quantity"), 1);
       assert.equal(bag.get("lastReservationId"), winner.reservationId);
     });
+  } finally {
+    await environment.cleanup();
+  }
+});
+
+test("A customer can query only their own reservations", async () => {
+  const environment = await initializeTestEnvironment({
+    projectId: "demo-k8-rules",
+    firestore: {
+      rules: await readFile(new URL("./firestore.rules", import.meta.url), "utf8"),
+    },
+  });
+
+  const customerA = "orders-customer-a";
+  const customerB = "orders-customer-b";
+
+  try {
+    await environment.withSecurityRulesDisabled(async (context) => {
+      const db = context.firestore();
+      await setDoc(doc(db, "users", customerA), { role: "customer" });
+      await setDoc(doc(db, "users", customerB), { role: "customer" });
+      await setDoc(doc(db, "reservations/orders-a"), {
+        customerId: customerA,
+        storeId: "orders-store",
+        pickupCode: "ABC234",
+      });
+      await setDoc(doc(db, "reservations/orders-b"), {
+        customerId: customerB,
+        storeId: "orders-store",
+        pickupCode: "DEF567",
+      });
+    });
+
+    const db = environment.authenticatedContext(customerA).firestore();
+    const reservations = collection(db, "reservations");
+
+    const ownOrders = await assertSucceeds(
+      getDocs(query(reservations, where("customerId", "==", customerA)))
+    );
+    assert.deepEqual(ownOrders.docs.map((entry) => entry.id), ["orders-a"]);
+    assert.equal(ownOrders.docs[0].get("pickupCode"), "ABC234");
+
+    await assertFails(
+      getDocs(query(reservations, where("customerId", "==", customerB)))
+    );
+    await assertFails(getDocs(reservations));
   } finally {
     await environment.cleanup();
   }
