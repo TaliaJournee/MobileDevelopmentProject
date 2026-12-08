@@ -6,10 +6,13 @@ import androidx.room.Room
 import androidx.room.RoomDatabase
 import edu.ap.dakaniktochniwegsmijten.data.geocoding.CachedAddress
 import edu.ap.dakaniktochniwegsmijten.data.geocoding.CachedAddressDao
+import androidx.room.AutoMigration
+import edu.ap.dakaniktochniwegsmijten.data.reservation.CachedReservation
 
 @Database(
-    entities = [CachedAddress::class],
-    version = 1
+    entities = [CachedAddress::class, CachedReservation::class],
+    version = 2,
+    autoMigrations = [AutoMigration(from = 1, to = 2)]
 )
 abstract class AppDatabase : RoomDatabase() {
     abstract fun cachedAddressDao(): CachedAddressDao
