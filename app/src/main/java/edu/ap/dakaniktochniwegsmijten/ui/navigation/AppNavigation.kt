@@ -283,6 +283,16 @@ fun AppNavigation(
                         )
                         reservationMessage?.let { message ->
                             Text(stringResource(message))
+                            val confirmation = reservationState as? ReservationUiState.Success
+                            if (confirmation != null) {
+                                Text(
+                                    text = stringResource(
+                                        R.string.bag_details_pickup_code,
+                                        confirmation.pickupCode
+                                    ),
+                                    style = MaterialTheme.typography.headlineSmall
+                                )
+                            }
                         }
                         when {
                             state.isLoading -> Text(stringResource(R.string.discover_bags_loading))

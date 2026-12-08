@@ -128,4 +128,5 @@
     <string name="bag_details_reserving">Je reservatie wordt verwerkt…</string>
     <string name="bag_details_reserved">Je reservatie is bevestigd.</string>
     <string name="bag_details_reservation_failed">Reserveren is niet gelukt. Controleer de beschikbaarheid en je verbinding.</string>
+    <string name="bag_details_pickup_code">Ophaalcode: %1$s</string>
 </resources>
