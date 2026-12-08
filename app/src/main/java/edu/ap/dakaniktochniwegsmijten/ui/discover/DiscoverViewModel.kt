@@ -25,6 +25,8 @@ import edu.ap.dakaniktochniwegsmijten.data.store.StoreRepository
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.mapLatest
 import edu.ap.dakaniktochniwegsmijten.data.store.MerchantStore
+import edu.ap.dakaniktochniwegsmijten.data.auth.AuthRepository
+import kotlinx.coroutines.flow.first
 
 data class DiscoverUiState(
     val municipality: String? = null,
@@ -38,6 +40,13 @@ data class NearbyBagsUiState(
     val loadFailed: Boolean = false
 )
 
+sealed interface ReservationUiState {
+    data object Idle : ReservationUiState
+    data class Submitting(val bagId: String) : ReservationUiState
+    data class Success(val bagId: String, val reservationId: String) : ReservationUiState
+    data class Failed(val bagId: String) : ReservationUiState
+}
+
 class DiscoverViewModel(application: Application) : AndroidViewModel(application) {
 
     private val geocodingRepository = GeocodingRepository(
@@ -48,6 +57,9 @@ class DiscoverViewModel(application: Application) : AndroidViewModel(application
     private val _uiState = MutableStateFlow(DiscoverUiState())
     val uiState: StateFlow<DiscoverUiState> = _uiState.asStateFlow()
     private val bagRepository = BagRepository()
+    private val authRepository = AuthRepository()
+    private val _reservationUiState = MutableStateFlow<ReservationUiState>(ReservationUiState.Idle)
+    val reservationUiState: StateFlow<ReservationUiState> = _reservationUiState.asStateFlow()
     private val storeRepository = StoreRepository()
     private val selectedPin = MutableStateFlow<Pair<Double, Double>?>(null)
 
@@ -102,6 +114,26 @@ class DiscoverViewModel(application: Application) : AndroidViewModel(application
             started = SharingStarted.WhileSubscribed(replayExpirationMillis = 0),
             initialValue = emptyMap()
         )
+
+    fun reserveBag(bagId: String, quantity: Int) {
+        if (_reservationUiState.value is ReservationUiState.Submitting) return
+
+        _reservationUiState.value = ReservationUiState.Submitting(bagId)
+
+        viewModelScope.launch {
+            try {
+                val customerId = checkNotNull(authRepository.observeUserId().first()) {
+                    "A signed-in customer is required."
+                }
+                val reservationId = bagRepository.reserveBag(bagId, customerId, quantity)
+                _reservationUiState.value = ReservationUiState.Success(bagId, reservationId)
+            } catch (error: CancellationException) {
+                throw error
+            } catch (_: Exception) {
+                _reservationUiState.value = ReservationUiState.Failed(bagId)
+            }
+        }
+    }
 
     fun onLocationSelected(latitude: Double?, longitude: Double?) {
         selectedPin.value = if (latitude != null && longitude != null) {
