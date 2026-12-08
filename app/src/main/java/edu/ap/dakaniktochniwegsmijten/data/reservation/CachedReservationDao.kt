@@ -18,4 +18,18 @@ interface CachedReservationDao {
 
     @Upsert
     suspend fun upsertAll(reservations: List<CachedReservation>)
+
+    @Query(
+        """
+        UPDATE cached_reservations
+        SET pickupCode = :pickupCode, status = :status
+        WHERE id = :reservationId AND customerId = :customerId
+        """
+    )
+    suspend fun updateReservationState(
+        reservationId: String,
+        customerId: String,
+        pickupCode: String,
+        status: String
+    ): Int
 }

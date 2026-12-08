@@ -59,4 +59,21 @@ class ReservationRepository(
             status = reservation.status
         )
     }
+
+    suspend fun syncReservation(
+        reservation: CustomerReservation,
+        dao: CachedReservationDao
+    ) {
+        val updatedRows = dao.updateReservationState(
+            reservationId = reservation.id,
+            customerId = reservation.customerId,
+            pickupCode = reservation.pickupCode,
+            status = reservation.status
+        )
+
+        if (updatedRows == 0) {
+            val details = loadReservationDetails(reservation)
+            dao.upsertAll(listOf(details))
+        }
+    }
 }
