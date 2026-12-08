@@ -31,6 +31,12 @@ fun OrdersScreen(uiState: OrdersUiState) {
             )
         }
 
+        if (uiState.syncFailed) {
+            item {
+                Text(stringResource(R.string.orders_sync_failed))
+            }
+        }
+
         when {
             uiState.isLoading -> item {
                 Text(stringResource(R.string.orders_loading))
