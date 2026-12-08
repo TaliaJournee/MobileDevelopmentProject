@@ -105,6 +105,27 @@ service cloud.firestore {
           );
       }
 
+      function hasMatchingNewReservation(reservationId) {
+        let path = /databases/$(database)/documents/reservations/$(reservationId);
+        let reservation = getAfter(path).data;
+
+        return !exists(path)
+          && reservation.bagId == bagId
+          && reservation.quantity == resource.data.quantityLeft - request.resource.data.quantityLeft;
+      }
+
+      allow update: if request.auth != null
+        && resource.data.active == true
+        && resource.data.pickupEnd > request.time
+        && request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly(['quantityLeft', 'lastReservationId'])
+        && request.resource.data.quantityLeft is int
+        && request.resource.data.quantityLeft >= 0
+        && request.resource.data.quantityLeft < resource.data.quantityLeft
+        && request.resource.data.lastReservationId is string
+        && request.resource.data.lastReservationId.matches('^[^/]+$')
+        && hasMatchingNewReservation(request.resource.data.lastReservationId);
+
       allow get: if request.auth != null
         && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'customer'
         && resource.data.active == true;
@@ -124,6 +145,39 @@ service cloud.firestore {
     }
 
     match /reservations/{reservationId} {
+      function matchesBagUpdate(data) {
+        let path = /databases/$(database)/documents/bags/$(data.bagId);
+        let before = get(path).data;
+        let after = getAfter(path).data;
+
+        return data.storeId == before.storeId
+          && after.lastReservationId == reservationId
+          && after.quantityLeft == before.quantityLeft - data.quantity;
+      }
+
+      function isValidReservation(data) {
+        let fields = [
+          'bagId', 'storeId', 'customerId', 'quantity',
+          'pickupCode', 'status', 'createdAt'
+        ];
+
+        return data.keys().hasAll(fields)
+          && data.keys().hasOnly(fields)
+          && isOwner(data.customerId)
+          && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'customer'
+          && data.bagId is string
+          && data.bagId.matches('^[^/]+$')
+          && data.quantity is int
+          && data.quantity > 0
+          && data.status == 'reserved'
+          && data.pickupCode is string
+          && data.pickupCode.matches('^[A-HJ-NP-Z2-9]{6}$')
+          && data.createdAt == request.time
+          && matchesBagUpdate(data);
+      }
+
+      allow create: if isValidReservation(request.resource.data);
+
       allow list: if request.auth != null
         && resource.data.storeId == request.auth.uid
         && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'merchant';
