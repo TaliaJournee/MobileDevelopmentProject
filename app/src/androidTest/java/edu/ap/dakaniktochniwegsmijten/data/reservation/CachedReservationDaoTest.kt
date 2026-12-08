@@ -53,4 +53,45 @@ class CachedReservationDaoTest {
             database.close()
         }
     }
+
+    @Test
+    fun stateUpdatesMatchOnlyCachedReservationsOfTheCustomer() = runBlocking {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val database = Room.inMemoryDatabaseBuilder(context, AppDatabase::class.java).build()
+
+        try {
+            val dao = database.cachedReservationDao()
+            val order = CachedReservation(
+                id = "reservation-1",
+                customerId = "customer-a",
+                bagTitle = "Broodpakket",
+                storeName = "Testbakkerij",
+                pickupCode = "ABC234",
+                pickupStartMillis = 1_000L,
+                pickupEndMillis = 2_000L,
+                status = "reserved"
+            )
+            val collected = order.copy(status = "collected")
+
+            suspend fun applyCollectedState(customerId: String): Int =
+                dao.updateReservationState(
+                    reservationId = order.id,
+                    customerId = customerId,
+                    pickupCode = collected.pickupCode,
+                    status = collected.status
+                )
+
+            assertEquals(0, applyCollectedState(order.customerId))
+
+            dao.upsertAll(listOf(order))
+            assertEquals(0, applyCollectedState("customer-b"))
+            assertEquals(listOf(order), dao.observeForCustomer(order.customerId).first())
+
+            assertEquals(1, applyCollectedState(order.customerId))
+            assertEquals(1, applyCollectedState(order.customerId))
+            assertEquals(listOf(collected), dao.observeForCustomer(order.customerId).first())
+        } finally {
+            database.close()
+        }
+    }
 }
