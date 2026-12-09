@@ -10,6 +10,7 @@ import androidx.room.AutoMigration
 import edu.ap.dakaniktochniwegsmijten.data.reservation.CachedReservation
 import edu.ap.dakaniktochniwegsmijten.data.reservation.CachedReservationDao
 import edu.ap.dakaniktochniwegsmijten.data.store.FavoriteStore
+import edu.ap.dakaniktochniwegsmijten.data.store.FavoriteStoreDao
 
 @Database(
     entities = [CachedAddress::class, CachedReservation::class, FavoriteStore::class],
@@ -22,6 +23,7 @@ import edu.ap.dakaniktochniwegsmijten.data.store.FavoriteStore
 abstract class AppDatabase : RoomDatabase() {
     abstract fun cachedAddressDao(): CachedAddressDao
     abstract fun cachedReservationDao(): CachedReservationDao
+    abstract fun favoriteStoreDao(): FavoriteStoreDao
 
     companion object {
         private var instance: AppDatabase? = null
