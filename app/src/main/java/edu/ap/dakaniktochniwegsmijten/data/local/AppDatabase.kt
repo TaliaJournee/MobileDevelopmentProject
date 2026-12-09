@@ -9,11 +9,15 @@ import edu.ap.dakaniktochniwegsmijten.data.geocoding.CachedAddressDao
 import androidx.room.AutoMigration
 import edu.ap.dakaniktochniwegsmijten.data.reservation.CachedReservation
 import edu.ap.dakaniktochniwegsmijten.data.reservation.CachedReservationDao
+import edu.ap.dakaniktochniwegsmijten.data.store.FavoriteStore
 
 @Database(
-    entities = [CachedAddress::class, CachedReservation::class],
-    version = 2,
-    autoMigrations = [AutoMigration(from = 1, to = 2)]
+    entities = [CachedAddress::class, CachedReservation::class, FavoriteStore::class],
+    version = 3,
+    autoMigrations = [
+        AutoMigration(from = 1, to = 2),
+        AutoMigration(from = 2, to = 3)
+    ]
 )
 abstract class AppDatabase : RoomDatabase() {
     abstract fun cachedAddressDao(): CachedAddressDao
