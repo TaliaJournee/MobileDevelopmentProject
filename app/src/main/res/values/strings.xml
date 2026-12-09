@@ -6,6 +6,8 @@
     <string name="nav_orders">Bestellingen</string>
     <string name="nav_favorites">Favorieten</string>
     <string name="favorites_empty">Je hebt nog geen favoriete winkels op dit toestel.</string>
+    <string name="favorite_store_add">%1$s toevoegen aan favorieten</string>
+    <string name="favorite_store_remove">%1$s verwijderen uit favorieten</string>
     <string name="login_error_email_required">Vul je e-mailadres in.</string>
     <string name="login_error_email_invalid">Vul een geldig e-mailadres in.</string>
     <string name="login_error_password_required">Vul je wachtwoord in.</string>

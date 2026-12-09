@@ -69,6 +69,8 @@ import edu.ap.dakaniktochniwegsmijten.ui.orders.OrdersScreen
 import edu.ap.dakaniktochniwegsmijten.ui.orders.OrdersViewModel
 import edu.ap.dakaniktochniwegsmijten.ui.favorites.FavoritesScreen
 import edu.ap.dakaniktochniwegsmijten.ui.favorites.FavoritesViewModel
+import androidx.compose.material.icons.filled.FavoriteBorder
+import androidx.compose.material3.IconToggleButton
 
 private const val SESSION_ROUTE = "session"
 private const val LOGIN_ROUTE = "login"
@@ -256,6 +258,10 @@ fun AppNavigation(
                     )
                     val state by discoverViewModel.nearbyBagsUiState.collectAsStateWithLifecycle()
                     val stores by discoverViewModel.storesById.collectAsStateWithLifecycle()
+                    val favoritesViewModel: FavoritesViewModel = viewModel(
+                        viewModelStoreOwner = discoverEntry
+                    )
+                    val favorites by favoritesViewModel.favorites.collectAsStateWithLifecycle()
                     val bagId = detailsEntry.arguments?.getString("bagId")
                     val bag = state.bags.firstOrNull { it.bag.id == bagId }?.bag
                     val reservationState by discoverViewModel.reservationUiState.collectAsStateWithLifecycle()
@@ -317,18 +323,51 @@ fun AppNavigation(
                                 )
 
                                 Text(bag.title, style = MaterialTheme.typography.titleLarge)
-                                Text(bag.storeName, style = MaterialTheme.typography.titleMedium)
-
-                                stores[bag.storeId]?.address?.let { address ->
+                                val addressText = stores[bag.storeId]?.address?.let { address ->
                                     val locality = listOf(address.postalCode, address.city)
                                         .filter { it.isNotBlank() }
                                         .joinToString(" ")
-                                    val addressText = listOf(address.streetAndNumber, locality)
+
+                                    listOf(address.streetAndNumber, locality)
                                         .filter { it.isNotBlank() }
                                         .joinToString("\n")
-                                    if (addressText.isNotEmpty()) {
-                                        Text(addressText)
+                                }.orEmpty()
+
+                                val isFavorite = favorites.any { it.storeId == bag.storeId }
+
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Text(
+                                        text = bag.storeName,
+                                        modifier = Modifier.weight(1f),
+                                        style = MaterialTheme.typography.titleMedium
+                                    )
+
+                                    IconToggleButton(
+                                        checked = isFavorite,
+                                        enabled = isFavorite || addressText.isNotBlank(),
+                                        onCheckedChange = { checked ->
+                                            if (checked) {
+                                                favoritesViewModel.addFavorite(bag.storeId, bag.storeName, addressText)
+                                            } else {
+                                                favoritesViewModel.removeFavorite(bag.storeId)
+                                            }
+                                        }
+                                    ) {
+                                        Icon(
+                                            imageVector = if (isFavorite) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
+                                            contentDescription = stringResource(
+                                                if (isFavorite) R.string.favorite_store_remove else R.string.favorite_store_add,
+                                                bag.storeName
+                                            )
+                                        )
                                     }
+                                }
+
+                                if (addressText.isNotBlank()) {
+                                    Text(addressText)
                                 }
 
                                 if (bag.description.isNotBlank()) {
