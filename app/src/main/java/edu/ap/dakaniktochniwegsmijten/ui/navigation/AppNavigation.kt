@@ -67,6 +67,8 @@ import androidx.compose.material3.Button
 import edu.ap.dakaniktochniwegsmijten.ui.discover.ReservationUiState
 import edu.ap.dakaniktochniwegsmijten.ui.orders.OrdersScreen
 import edu.ap.dakaniktochniwegsmijten.ui.orders.OrdersViewModel
+import edu.ap.dakaniktochniwegsmijten.ui.favorites.FavoritesScreen
+import edu.ap.dakaniktochniwegsmijten.ui.favorites.FavoritesViewModel
 
 private const val SESSION_ROUTE = "session"
 private const val LOGIN_ROUTE = "login"
@@ -448,7 +450,9 @@ fun AppNavigation(
 
             composable(CustomerDestination.Favorites.route) {
                 if (isCustomerReady) {
-                    PlaceholderScreen(R.string.nav_favorites)
+                    val favoritesViewModel: FavoritesViewModel = viewModel()
+                    val favorites by favoritesViewModel.favorites.collectAsStateWithLifecycle()
+                    FavoritesScreen(favorites = favorites)
                 }
             }
 
