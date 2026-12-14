@@ -35,6 +35,11 @@ android {
     buildFeatures {
         compose = true
     }
+    sourceSets {
+        getByName("androidTest") {
+            assets.srcDir("$projectDir/schemas")
+        }
+    }
 }
 
 dependencies {
@@ -66,6 +71,8 @@ dependencies {
     implementation(libs.retrofit.core)
     implementation(libs.retrofit.converter.gson)
     implementation(libs.androidx.room.runtime)
+    androidTestImplementation(libs.androidx.room.testing)
+    debugImplementation(platform(libs.kotlinx.serialization.bom))
     implementation(libs.coil.compose)
     ksp(libs.androidx.room.compiler)
 }
