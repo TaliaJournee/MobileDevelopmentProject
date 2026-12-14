@@ -26,8 +26,6 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import edu.ap.dakaniktochniwegsmijten.data.store.MerchantStore
 import edu.ap.dakaniktochniwegsmijten.data.auth.AuthRepository
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.flow
 
 data class DiscoverUiState(
     val municipality: String? = null,
@@ -96,38 +94,7 @@ class DiscoverViewModel(application: Application) : AndroidViewModel(application
         .map { state -> state.bags.map { it.bag.storeId }.toSet() }
         .distinctUntilChanged()
         .flatMapLatest { storeIds ->
-            if (storeIds.isEmpty()) {
-                flowOf(emptyMap<String, MerchantStore>())
-            } else {
-                flow {
-                    val stores = mutableMapOf<String, MerchantStore>()
-                    val pendingStoreIds = storeIds.toMutableSet()
-
-                    while (pendingStoreIds.isNotEmpty()) {
-                        for (storeId in pendingStoreIds.toList()) {
-                            try {
-                                val store = storeRepository.getStore(storeId)
-
-                                if (store != null) {
-                                    stores[storeId] = store
-                                }
-
-                                pendingStoreIds.remove(storeId)
-                            } catch (error: CancellationException) {
-                                throw error
-                            } catch (_: Exception) {
-                                // Retry failed store requests on the next attempt.
-                            }
-                        }
-
-                        emit(stores.toMap())
-
-                        if (pendingStoreIds.isNotEmpty()) {
-                            delay(5_000)
-                        }
-                    }
-                }
-            }
+            observeStoreLookups(storeIds, storeRepository::getStore)
         }
         .stateIn(
             scope = viewModelScope,

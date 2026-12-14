@@ -73,6 +73,7 @@ dependencies {
     implementation(libs.androidx.room.runtime)
     androidTestImplementation(libs.androidx.room.testing)
     debugImplementation(platform(libs.kotlinx.serialization.bom))
+    testImplementation(libs.kotlinx.coroutines.test)
     implementation(libs.coil.compose)
     ksp(libs.androidx.room.compiler)
 }
