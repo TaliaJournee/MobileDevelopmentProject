@@ -24,7 +24,7 @@ test("A customer can reserve stock but cannot lower stock separately", async () 
   const environment = await initializeTestEnvironment({
     projectId: "demo-k8-rules",
     firestore: {
-      rules: await readFile(new URL("./firestore.rules", import.meta.url), "utf8"),
+      rules: await readFile(new URL("../../firestore.rules", import.meta.url), "utf8"),
     },
   });
 
@@ -85,7 +85,7 @@ test("Only one of two customers can reserve the last bag", async () => {
   const environment = await initializeTestEnvironment({
     projectId: "demo-k8-rules",
     firestore: {
-      rules: await readFile(new URL("./firestore.rules", import.meta.url), "utf8"),
+      rules: await readFile(new URL("../../firestore.rules", import.meta.url), "utf8"),
     },
   });
 
@@ -178,7 +178,7 @@ test("A customer can query only their own reservations", async () => {
   const environment = await initializeTestEnvironment({
     projectId: "demo-k8-rules",
     firestore: {
-      rules: await readFile(new URL("./firestore.rules", import.meta.url), "utf8"),
+      rules: await readFile(new URL("../../firestore.rules", import.meta.url), "utf8"),
     },
   });
 
