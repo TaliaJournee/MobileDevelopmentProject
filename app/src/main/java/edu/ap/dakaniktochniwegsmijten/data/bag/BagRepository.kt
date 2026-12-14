@@ -41,9 +41,12 @@ class BagRepository(
     private val firestore: FirebaseFirestore = FirebaseFirestore.getInstance()
 ) {
     suspend fun createBag(bag: Bag) {
-        firestore.collection("bags")
-            .add(bag)
-            .await()
+        val bagRef = firestore.collection("bags").document()
+
+        firestore.runTransaction { transaction ->
+            transaction.set(bagRef, bag)
+            Unit
+        }.await()
     }
 
     suspend fun reserveBag(
