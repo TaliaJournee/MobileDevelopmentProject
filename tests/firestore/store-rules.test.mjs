@@ -172,4 +172,61 @@ test("Store registration preserves ownership and store data", async () => {
   }
 });
 
-test.todo("Stores enforce ownership and access restrictions");
+test("Stores enforce ownership and access restrictions", async () => {
+  assert.equal(
+    process.env.FIRESTORE_EMULATOR_HOST,
+    "127.0.0.1:8080",
+    "This test must run against the local Firestore emulator"
+  );
+
+  const environment = await createEnvironment();
+
+  try {
+    const merchantId = "store-access-merchant";
+    const merchantEmail = "access-merchant@example.com";
+
+    const merchantDb = environment.authenticatedContext(
+      merchantId,
+      { email: merchantEmail }
+    ).firestore();
+
+    const anonymousDb = environment
+      .unauthenticatedContext()
+      .firestore();
+
+    await assertSucceeds(setDoc(
+      doc(merchantDb, "users", merchantId),
+      {
+        name: "Test Merchant",
+        email: merchantEmail,
+        role: "merchant",
+      }
+    ));
+
+    const store = createStoreData(merchantId);
+    const storeRef = doc(merchantDb, "stores", merchantId);
+
+    await assertSucceeds(setDoc(storeRef, store));
+
+    // Verify that anonymous users cannot read store data.
+    await assertFails(getDoc(
+      doc(anonymousDb, "stores", merchantId)
+    ));
+
+    // Verify that registered stores cannot be edited or deleted.
+    await assertFails(updateDoc(storeRef, {
+      name: "Updated Test Bakery",
+    }));
+
+    await assertFails(deleteDoc(storeRef));
+
+    // Verify that the original store remains unchanged.
+    const snapshot = await assertSucceeds(getDoc(storeRef));
+
+    assert.equal(snapshot.exists(), true);
+    assert.equal(snapshot.data().ownerId, merchantId);
+    assert.deepEqual(snapshot.data(), store);
+  } finally {
+    await environment.cleanup();
+  }
+});
