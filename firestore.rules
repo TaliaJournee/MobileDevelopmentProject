@@ -112,6 +112,7 @@ service cloud.firestore {
         let reservation = getAfter(path).data;
 
         return !exists(path)
+          && existsAfter(path)
           && reservation.bagId == bagId
           && reservation.quantity == resource.data.quantityLeft - request.resource.data.quantityLeft;
       }
