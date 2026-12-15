@@ -16,7 +16,7 @@ import edu.ap.dakaniktochniwegsmijten.data.store.StoreRepository
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 
-private val pickupTimePattern = Regex("(?:[01][0-9]|2[0-3]):[0-5][0-9]")
+private val pickupTimePattern = Regex("(?:[01]?[0-9]|2[0-3]):[0-5][0-9]")
 
 private val pricePattern = Regex("[0-9]+([.,][0-9]{1,2})?")
 private val unfinishedPricePattern = Regex("[0-9]+[.,]")
@@ -32,10 +32,12 @@ private fun parsePrice(input: String): Double? {
 private fun pickupTimestamp(input: String, today: Calendar): Timestamp? {
     if (!pickupTimePattern.matches(input)) return null
 
+    val (hour, minute) = input.split(":").map { it.toInt() }
+
     val pickup = (today.clone() as Calendar).apply {
         isLenient = false
-        set(Calendar.HOUR_OF_DAY, input.substring(0, 2).toInt())
-        set(Calendar.MINUTE, input.substring(3, 5).toInt())
+        set(Calendar.HOUR_OF_DAY, hour)
+        set(Calendar.MINUTE, minute)
         set(Calendar.SECOND, 0)
         set(Calendar.MILLISECOND, 0)
     }
@@ -99,9 +101,14 @@ data class CreateBagUiState(
     val hasInvalidPickupOrder: Boolean
         get() = pickupTimePattern.matches(pickupStartInput) &&
                 pickupTimePattern.matches(pickupEndInput) &&
-                pickupEndInput <= pickupStartInput
+                pickupEndInput.padStart(5, '0') <=
+                pickupStartInput.padStart(5, '0')
 
-    fun toBagOrNull(storeId: String, store: MerchantStore): Bag? {
+    fun toBagOrNull(
+        storeId: String,
+        store: MerchantStore,
+        today: Calendar = Calendar.getInstance()
+    ): Bag? {
         val bagTitle = title.trim()
         val bagDescription = description.trim()
         if (bagTitle.isEmpty() || bagDescription.isEmpty()) return null
@@ -110,10 +117,12 @@ data class CreateBagUiState(
         val initialValue = originalValue ?: return null
         val totalQuantity = quantity ?: return null
 
-        val today = Calendar.getInstance()
+        val now = Timestamp(today.time)
+
         val start = pickupTimestamp(pickupStartInput, today) ?: return null
         val end = pickupTimestamp(pickupEndInput, today) ?: return null
-        if (end <= start) return null
+
+        if (end <= start || end <= now) return null
 
         return Bag(
             storeId = storeId,
