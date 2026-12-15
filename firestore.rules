@@ -95,7 +95,9 @@ service cloud.firestore {
           && data.quantityTotal is int && data.quantityTotal > 0
           && data.quantityLeft is int && data.quantityLeft == data.quantityTotal
           && data.pickupStart is timestamp
-          && data.pickupEnd is timestamp && data.pickupEnd > data.pickupStart
+          && data.pickupEnd is timestamp
+          && data.pickupEnd > data.pickupStart
+          && data.pickupEnd > request.time
           && data.active == true
           && data.photoBase64 is string
           && data.photoBase64.size() <= 900000

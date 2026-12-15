@@ -215,6 +215,13 @@ test("A merchant cannot publish invalid bag data", async () => {
           ),
         },
       },
+      {
+        name: "expired-pickup-window",
+        changes: {
+          pickupStart: Timestamp.fromMillis(Date.now() - 7200000),
+          pickupEnd: Timestamp.fromMillis(Date.now() - 3600000),
+        },
+      },
       { name: "invalid-photo", changes: { photoBase64: "invalid" } },
       { name: "inactive-bag", changes: { active: false } },
     ];

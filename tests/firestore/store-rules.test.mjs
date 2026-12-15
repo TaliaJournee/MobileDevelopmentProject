@@ -194,6 +194,40 @@ test("Stores enforce ownership and access restrictions", async () => {
       .unauthenticatedContext()
       .firestore();
 
+    const customerId = "store-access-customer";
+    const customerEmail = "access-customer@example.com";
+
+    const otherMerchantId = "store-access-other-merchant";
+    const otherMerchantEmail = "access-other-merchant@example.com";
+
+    const customerDb = environment.authenticatedContext(
+      customerId,
+      { email: customerEmail }
+    ).firestore();
+
+    const otherMerchantDb = environment.authenticatedContext(
+      otherMerchantId,
+      { email: otherMerchantEmail }
+    ).firestore();
+
+    await assertSucceeds(setDoc(
+      doc(customerDb, "users", customerId),
+      {
+        name: "Test Customer",
+        email: customerEmail,
+        role: "customer",
+      }
+    ));
+
+    await assertSucceeds(setDoc(
+      doc(otherMerchantDb, "users", otherMerchantId),
+      {
+        name: "Other Test Merchant",
+        email: otherMerchantEmail,
+        role: "merchant",
+      }
+    ));
+
     await assertSucceeds(setDoc(
       doc(merchantDb, "users", merchantId),
       {
@@ -207,6 +241,33 @@ test("Stores enforce ownership and access restrictions", async () => {
     const storeRef = doc(merchantDb, "stores", merchantId);
 
     await assertSucceeds(setDoc(storeRef, store));
+    // Verify that customers can read registered store details.
+    const customerSnapshot = await assertSucceeds(getDoc(
+      doc(customerDb, "stores", merchantId)
+    ));
+
+    assert.deepEqual(customerSnapshot.data(), store);
+    // Verify that another merchant can register their own store.
+    const otherStore = createStoreData(otherMerchantId);
+
+    const otherStoreRef = doc(
+      otherMerchantDb,
+      "stores",
+      otherMerchantId
+    );
+
+    await assertSucceeds(setDoc(otherStoreRef, otherStore));
+
+    const otherStoreSnapshot = await assertSucceeds(
+      getDoc(otherStoreRef)
+    );
+
+    assert.equal(otherStoreSnapshot.exists(), true);
+    assert.equal(
+      otherStoreSnapshot.data().ownerId,
+      otherMerchantId
+    );
+    assert.deepEqual(otherStoreSnapshot.data(), otherStore);
 
     // Verify that anonymous users cannot read store data.
     await assertFails(getDoc(
