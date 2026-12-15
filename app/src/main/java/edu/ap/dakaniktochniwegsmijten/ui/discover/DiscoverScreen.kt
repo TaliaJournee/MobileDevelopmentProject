@@ -27,6 +27,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.material3.LinearProgressIndicator
 
 @Composable
 fun DiscoverScreen(
@@ -151,6 +152,13 @@ fun DiscoverScreen(
             }
 
             if (statusRes != null) {
+                if (nearbyBagsState.isLoading) {
+                    LinearProgressIndicator(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(top = 16.dp)
+                    )
+                }
                 Text(
                     text = stringResource(statusRes),
                     modifier = Modifier.padding(top = 16.dp),

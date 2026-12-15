@@ -16,6 +16,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import edu.ap.dakaniktochniwegsmijten.R
+import androidx.compose.material3.LinearProgressIndicator
 
 @Composable
 fun OrdersScreen(uiState: OrdersUiState) {
@@ -39,7 +40,15 @@ fun OrdersScreen(uiState: OrdersUiState) {
 
         when {
             uiState.isLoading -> item {
-                Text(stringResource(R.string.orders_loading))
+                Column(
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    LinearProgressIndicator(
+                        modifier = Modifier.fillMaxWidth()
+                    )
+
+                    Text(stringResource(R.string.orders_loading))
+                }
             }
             uiState.loadFailed -> item {
                 Text(stringResource(R.string.orders_load_failed))
