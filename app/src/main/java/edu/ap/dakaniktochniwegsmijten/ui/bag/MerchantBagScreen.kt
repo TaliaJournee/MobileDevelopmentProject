@@ -18,12 +18,14 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import edu.ap.dakaniktochniwegsmijten.R
 import androidx.compose.material3.Button
+import androidx.compose.material3.TextButton
 
 @Composable
 fun MerchantBagsScreen(
     uiState: MerchantBagsUiState,
     onCreateBagClick: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onReservationsClick: (String) -> Unit = {}
 ) {
     Column(
         modifier = modifier
@@ -67,6 +69,19 @@ fun MerchantBagsScreen(
                                             bag.reservationCount
                                         )
                                     )
+                                },
+                                trailingContent = {
+                                    TextButton(
+                                        onClick = {
+                                            onReservationsClick(bag.id)
+                                        }
+                                    ) {
+                                        Text(
+                                            stringResource(
+                                                R.string.merchant_pickup_open
+                                            )
+                                        )
+                                    }
                                 }
                             )
                         }

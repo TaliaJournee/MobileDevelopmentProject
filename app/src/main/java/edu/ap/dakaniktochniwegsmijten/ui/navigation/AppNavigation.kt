@@ -71,6 +71,10 @@ import edu.ap.dakaniktochniwegsmijten.ui.favorites.FavoritesScreen
 import edu.ap.dakaniktochniwegsmijten.ui.favorites.FavoritesViewModel
 import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material3.IconToggleButton
+import androidx.navigation.NavType
+import androidx.navigation.navArgument
+import edu.ap.dakaniktochniwegsmijten.ui.bag.MerchantPickupScreen
+import edu.ap.dakaniktochniwegsmijten.ui.bag.MerchantPickupViewModel
 
 private const val SESSION_ROUTE = "session"
 private const val LOGIN_ROUTE = "login"
@@ -78,6 +82,7 @@ private const val REGISTER_ROUTE = "register"
 private const val MERCHANT_ROUTE = "merchant"
 private const val CREATE_BAG_ROUTE = "merchant/create-bag"
 private const val MERCHANT_BAGS_ROUTE = "merchant/bags"
+private const val MERCHANT_PICKUP_ROUTE = "merchant/pickup"
 private const val BAG_DETAILS_ROUTE = "bag-details"
 private const val DISCOVER_STORE_FILTER = "discover_store_filter"
 
@@ -543,6 +548,47 @@ fun AppNavigation(
                             navController.navigate(CREATE_BAG_ROUTE) {
                                 launchSingleTop = true
                             }
+                        },
+                        onReservationsClick = { bagId ->
+                            navController.navigate(
+                                "$MERCHANT_PICKUP_ROUTE/${Uri.encode(bagId)}"
+                            ) {
+                                launchSingleTop = true
+                            }
+                        }
+                    )
+                }
+            }
+
+            composable(
+                route = "$MERCHANT_PICKUP_ROUTE/{bagId}",
+                arguments = listOf(
+                    navArgument("bagId") {
+                        type = NavType.StringType
+                    }
+                )
+            ) { pickupEntry ->
+                val ownerId = sessionState.userId
+                val bagId = pickupEntry.arguments?.getString("bagId")
+
+                if (
+                    isMerchantReady &&
+                    ownerId != null &&
+                    !bagId.isNullOrBlank()
+                ) {
+                    val pickupViewModel = viewModel<MerchantPickupViewModel>(
+                        key = "merchant-pickup-$ownerId-$bagId"
+                    ) {
+                        MerchantPickupViewModel(
+                            storeId = ownerId,
+                            bagId = bagId
+                        )
+                    }
+
+                    MerchantPickupScreen(
+                        viewModel = pickupViewModel,
+                        onBack = {
+                            navController.popBackStack()
                         }
                     )
                 }
