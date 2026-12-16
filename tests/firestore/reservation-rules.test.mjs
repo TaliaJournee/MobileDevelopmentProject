@@ -219,3 +219,203 @@ test("A customer can query only their own reservations", async () => {
     await environment.cleanup();
   }
 });
+
+test("A merchant can collect their own reserved order", async () => {
+  const environment = await initializeTestEnvironment({
+    projectId: "demo-k8-rules",
+    firestore: {
+      rules: await readFile(
+        new URL("../../firestore.rules", import.meta.url),
+        "utf8"
+      ),
+    },
+  });
+
+  const merchantId = "pickup-merchant-a";
+  const customerId = "pickup-customer-a";
+  const reservationId = "pickup-reservation-a";
+  const bagId = "pickup-bag-a";
+
+  const reservationData = {
+    bagId,
+    storeId: merchantId,
+    customerId,
+    quantity: 2,
+    pickupCode: "ABC234",
+    status: "reserved",
+    createdAt: Timestamp.now(),
+  };
+
+  try {
+    await environment.withSecurityRulesDisabled(async (context) => {
+      const db = context.firestore();
+
+      await setDoc(doc(db, "users", merchantId), {
+        role: "merchant",
+      });
+
+      await setDoc(doc(db, "users", customerId), {
+        role: "customer",
+      });
+
+      await setDoc(doc(db, "stores", merchantId), {
+        ownerId: merchantId,
+      });
+
+      await setDoc(doc(db, "bags", bagId), {
+        storeId: merchantId,
+        quantityLeft: 3,
+      });
+
+      await setDoc(
+        doc(db, "reservations", reservationId),
+        reservationData
+      );
+    });
+
+    const db = environment.authenticatedContext(merchantId).firestore();
+    const reservationRef = doc(db, "reservations", reservationId);
+
+    const reservation = await assertSucceeds(getDoc(reservationRef));
+
+    assert.equal(reservation.get("status"), "reserved");
+
+    await assertSucceeds(
+      updateDoc(reservationRef, {
+        status: "collected",
+      })
+    );
+
+    const collectedReservation = await getDoc(reservationRef);
+
+    assert.deepEqual(collectedReservation.data(), {
+      ...reservationData,
+      status: "collected",
+    });
+
+    await environment.withSecurityRulesDisabled(async (context) => {
+      const bag = await getDoc(
+        doc(context.firestore(), "bags", bagId)
+      );
+
+      assert.equal(bag.get("quantityLeft"), 3);
+    });
+  } finally {
+    await environment.cleanup();
+  }
+});
+
+test("Collecting a reservation preserves reservation data and stock", async () => {
+  const environment = await initializeTestEnvironment({
+    projectId: "demo-k8-rules",
+    firestore: {
+      rules: await readFile(
+        new URL("../../firestore.rules", import.meta.url),
+        "utf8"
+      ),
+    },
+  });
+
+  const merchantId = "integrity-merchant";
+  const customerId = "integrity-customer";
+  const bagId = "integrity-bag";
+  const reservationId = "integrity-reservation";
+
+  const reservationData = {
+    bagId,
+    storeId: merchantId,
+    customerId,
+    quantity: 2,
+    pickupCode: "ABC234",
+    status: "reserved",
+    createdAt: Timestamp.now(),
+  };
+
+  const bagData = {
+    storeId: merchantId,
+    quantityTotal: 5,
+    quantityLeft: 3,
+  };
+
+  try {
+    await environment.withSecurityRulesDisabled(async (context) => {
+      const db = context.firestore();
+
+      await setDoc(doc(db, "users", merchantId), {
+        role: "merchant",
+      });
+
+      await setDoc(doc(db, "users", customerId), {
+        role: "customer",
+      });
+
+      await setDoc(doc(db, "stores", merchantId), {
+        ownerId: merchantId,
+      });
+
+      await setDoc(doc(db, "bags", bagId), bagData);
+
+      await setDoc(
+        doc(db, "reservations", reservationId),
+        reservationData
+      );
+    });
+
+    const merchantDb = environment
+      .authenticatedContext(merchantId)
+      .firestore();
+
+    const reservationRef = doc(
+      merchantDb,
+      "reservations",
+      reservationId
+    );
+
+    await assertSucceeds(
+      updateDoc(reservationRef, {
+        status: "collected",
+      })
+    );
+
+    await environment.withSecurityRulesDisabled(async (context) => {
+      const db = context.firestore();
+
+      const reservation = await getDoc(
+        doc(db, "reservations", reservationId)
+      );
+
+      const bag = await getDoc(
+        doc(db, "bags", bagId)
+      );
+
+      assert.deepEqual(reservation.data(), {
+        ...reservationData,
+        status: "collected",
+      });
+
+      assert.deepEqual(bag.data(), bagData);
+    });
+
+    const customerDb = environment
+      .authenticatedContext(customerId)
+      .firestore();
+
+    const customerReservations = await assertSucceeds(
+      getDocs(
+        query(
+          collection(customerDb, "reservations"),
+          where("customerId", "==", customerId)
+        )
+      )
+    );
+
+    const customerReservation = customerReservations.docs.find(
+      (reservation) => reservation.id === reservationId
+    );
+
+    assert.ok(customerReservation);
+    assert.equal(customerReservation.get("status"), "collected");
+  } finally {
+    await environment.cleanup();
+  }
+});

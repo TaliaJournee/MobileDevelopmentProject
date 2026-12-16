@@ -179,14 +179,27 @@ service cloud.firestore {
           && matchesBagUpdate(data);
       }
 
+        function isReservationMerchant() {
+          return request.auth != null
+            && resource.data.storeId == request.auth.uid
+            && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'merchant';
+        }
+
+        function isValidCollection() {
+          return resource.data.status == 'reserved'
+            && request.resource.data.status == 'collected'
+            && request.resource.data.diff(resource.data)
+              .affectedKeys().hasOnly(['status']);
+        }
       allow create: if isValidReservation(request.resource.data);
 
       allow list: if isOwner(resource.data.customerId)
         && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'customer';
 
-      allow list: if request.auth != null
-        && resource.data.storeId == request.auth.uid
-        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'merchant';
+      allow get, list: if isReservationMerchant();
+
+      allow update: if isReservationMerchant()
+        && isValidCollection();
     }
 
     match /{document=**} {
