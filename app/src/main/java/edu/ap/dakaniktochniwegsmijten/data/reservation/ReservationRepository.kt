@@ -14,6 +14,13 @@ data class CustomerReservation(
     val status: String
 )
 
+data class MerchantReservation(
+    val id: String,
+    val bagId: String,
+    val quantity: Int,
+    val status: String
+)
+
 class ReservationRepository(
     private val firestore: FirebaseFirestore = FirebaseFirestore.getInstance()
 ) {
@@ -34,6 +41,99 @@ class ReservationRepository(
                     )
                 }
             }
+    }
+
+    fun observeMerchantReservations(
+        storeId: String,
+        bagId: String
+    ): Flow<List<MerchantReservation>> {
+        require(storeId.isNotBlank()) {
+            "Store ID must not be blank."
+        }
+        require(bagId.isNotBlank()) {
+            "Bag ID must not be blank."
+        }
+
+        return firestore.collection("reservations")
+            .whereEqualTo("storeId", storeId)
+            .snapshots()
+            .map { snapshot ->
+                snapshot.documents
+                    .filter { document ->
+                        document.getString("bagId") == bagId
+                    }
+                    .map { document ->
+                        MerchantReservation(
+                            id = document.id,
+                            bagId = bagId,
+                            quantity = checkNotNull(
+                                document.getLong("quantity")
+                            ).toInt(),
+                            status = checkNotNull(
+                                document.getString("status")
+                            )
+                        )
+                    }
+            }
+    }
+
+    suspend fun collectReservation(
+        reservationId: String,
+        storeId: String,
+        bagId: String,
+        pickupCode: String
+    ) {
+        require(reservationId.isNotBlank()) {
+            "Reservation ID must not be blank."
+        }
+        require(storeId.isNotBlank()) {
+            "Store ID must not be blank."
+        }
+        require(bagId.isNotBlank()) {
+            "Bag ID must not be blank."
+        }
+
+        val normalizedCode = pickupCode.trim().uppercase()
+
+        require(normalizedCode.length == 6) {
+            "Pickup code must contain six characters."
+        }
+
+        val reservationRef = firestore
+            .collection("reservations")
+            .document(reservationId)
+
+        firestore.runTransaction { transaction ->
+            val reservation = transaction.get(reservationRef)
+
+            check(reservation.exists()) {
+                "Reservation was not found."
+            }
+
+            check(reservation.getString("storeId") == storeId) {
+                "Reservation belongs to another store."
+            }
+
+            check(reservation.getString("bagId") == bagId) {
+                "Reservation belongs to another bag."
+            }
+
+            check(reservation.getString("status") == "reserved") {
+                "Reservation is no longer active."
+            }
+
+            check(reservation.getString("pickupCode") == normalizedCode) {
+                "Incorrect pickup code."
+            }
+
+            transaction.update(
+                reservationRef,
+                "status",
+                "collected"
+            )
+
+            Unit
+        }.await()
     }
 
     suspend fun loadReservationDetails(
